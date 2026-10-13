@@ -6,6 +6,10 @@
 	#   email you@example.se
 }
 
+# Other apps' own sites (Smart Trainer: smarttrainer.2.29.40.14.sslip.io), each in its own repo and
+# reached over the "edge" network; compose.yml mounts them. None is fine.
+import /etc/caddy/sites/*.caddy
+
 {$DOMAIN} {
 	encode zstd gzip
 
@@ -26,10 +30,21 @@
 		file_server
 	}
 
+	# Other apps sharing this server keep their own routes in their own repos
+	# (Builders & Traders: /game); compose.yml mounts them. None is fine.
+	import /etc/caddy/game/*.caddy
+
 	handle {
 		# Sync waits for changes with a long poll, so the proxy must not give
 		# up before the application does.
-		reverse_proxy api:8080 {
+		#
+		# The container's own name, not the service name "api": Caddy is
+		# also on the shared "edge" network, where another app's service is
+		# called api too, and Docker answers "api" with both. Half the
+		# family's requests then reached the wrong server (404) and the app
+		# never finished loading (2026-10-12). The name is fixed by
+		# `name: family` in compose.yml.
+		reverse_proxy family-api-1:8080 {
 			transport http {
 				read_timeout 120s
 			}
