@@ -1,91 +1,100 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-/// Whether this install is behind the release the family's server
-/// announces, where the newer one comes from, and when to say so.
+/// Whether this build is behind what the server announces
+/// (`GET /v1/app/version`), and how firmly to say so — the same rules as
+/// the Smart Trainer app.
 void main() {
-  final announced = {
-    'build': 47,
-    'version': '0.9.0',
-    'notes': {
-      '47': {'en-GB': 'Updates are announced.', 'sv': 'Uppdateringar visas.'},
-      '46': {'en-GB': 'The assistant.', 'sv': 'Assistenten.'},
-      '45': {'en-GB': 'Dictation.', 'sv': 'Diktering.'},
+  final answer = {
+    'ios': {
+      'latestBuild': 47,
+      'latestVersion': '0.9.0',
+      'minBuild': 40,
+      'url': 'itms-beta://beta.itunes.apple.com/v1/app/6814129348',
+      'fallbackUrl': 'https://testflight.apple.com/',
+    },
+    'android': {
+      'latestBuild': 46,
+      'latestVersion': '0.8.0',
+      'minBuild': null,
+      'url': 'https://play.google.com/store/apps/details?id=x',
     },
   };
 
-  group('reading what the server announces', () {
-    test('build, version and notes', () {
-      final latest = LatestRelease.parse(announced)!;
-      expect(latest.build, 47);
-      expect(latest.version, '0.9.0');
-      expect(latest.notes[46]!['sv'], 'Assistenten.');
+  group('reading the answer', () {
+    test('each platform its own', () {
+      final ios = AppRelease.forPlatform(answer, 'ios');
+      expect(ios.latestBuild, 47);
+      expect(ios.minBuild, 40);
+      expect(ios.fallbackUrl, 'https://testflight.apple.com/');
+      final android = AppRelease.forPlatform(answer, 'android');
+      expect(android.latestBuild, 46);
+      expect(android.minBuild, isNull);
+      expect(android.fallbackUrl, isNull);
     });
 
-    test('anything malformed is no announcement, never an error', () {
-      expect(LatestRelease.parse(null), isNull);
-      expect(LatestRelease.parse('47'), isNull);
-      expect(LatestRelease.parse({'version': '0.9.0'}), isNull);
-      expect(LatestRelease.parse({'build': 'x', 'version': '1'}), isNull);
-      expect(
-        LatestRelease.parse({'build': 47, 'version': '0.9.0', 'notes': 3})!
-            .notes,
-        isEmpty,
-      );
-    });
-  });
-
-  group('the offer', () {
-    final latest = LatestRelease.parse(announced)!;
-
-    test('none when this install is current, or ahead', () {
-      for (final build in [47, 48]) {
-        expect(
-          UpdateOffer.from(
-            currentBuild: build,
-            latest: latest,
-            source: InstallSource.play,
-          ),
-          isNull,
-        );
+    test('anything unexpected is no announcement, never an error', () {
+      for (final odd in [
+        null,
+        'x',
+        3,
+        <String, Object?>{},
+        {'ios': 'x'}
+      ]) {
+        expect(AppRelease.forPlatform(odd, 'ios').latestBuild, isNull);
       }
       expect(
-        UpdateOffer.from(
-          currentBuild: 46,
-          latest: null,
-          source: InstallSource.play,
-        ),
+        AppRelease.forPlatform({
+          'ios': {'latestBuild': 'x', 'minBuild': -1},
+        }, 'ios')
+            .latestBuild,
         isNull,
       );
     });
 
-    test('the notes of every build since this one, newest first', () {
-      final offer = UpdateOffer.from(
-        currentBuild: 45,
-        latest: latest,
-        source: InstallSource.play,
-      )!;
-      expect([for (final (b, _) in offer.notes('sv')) b], [47, 46]);
-      expect(offer.notes('sv').first.$2, 'Uppdateringar visas.');
-      expect(offer.notes('de').first.$2, 'Updates are announced.');
+    test('a label with the version when there is one', () {
+      expect(AppRelease.forPlatform(answer, 'ios').label(), '0.9.0 (47)');
+      expect(const AppRelease(latestBuild: 47).label(), '47');
     });
 
-    test('the way to it follows where this install came from', () {
-      UpdateRoute routeFor(InstallSource s) => UpdateOffer.from(
-            currentBuild: 46,
-            latest: latest,
-            source: s,
-          )!
-              .route;
-      expect(routeFor(InstallSource.play), UpdateRoute.playStore);
-      expect(routeFor(InstallSource.appStore), UpdateRoute.appStore);
-      expect(routeFor(InstallSource.testFlight), UpdateRoute.testFlight);
-      // A child's phone, installed from the Mac: there is nothing to tap,
-      // only someone to ask.
-      expect(routeFor(InstallSource.local), UpdateRoute.fromComputer);
-      expect(routeFor(InstallSource.unknown), UpdateRoute.fromComputer);
+    test('kept as JSON and read back the same', () {
+      final ios = AppRelease.forPlatform(answer, 'ios');
+      final again = AppRelease.fromJson(ios.toJson());
+      expect(again.latestBuild, 47);
+      expect(again.latestVersion, '0.9.0');
+      expect(again.url, ios.url);
+    });
+  });
+
+  group('the state', () {
+    final ios = AppRelease.forPlatform(answer, 'ios');
+
+    test('nothing when this is the latest build, or newer', () {
+      expect(updateState(47, ios).level, UpdateLevel.none);
+      expect(updateState(48, ios).level, UpdateLevel.none);
+      expect(updateState(45, const AppRelease()).level, UpdateLevel.none);
     });
 
+    test('nothing when this build does not know its own number', () {
+      expect(updateState(null, ios).level, UpdateLevel.none);
+      expect(updateState(0, ios).level, UpdateLevel.none);
+    });
+
+    test('a newer build is available, until dismissed', () {
+      expect(updateState(46, ios).level, UpdateLevel.available);
+      expect(updateState(46, ios, dismissed: 47).level, UpdateLevel.none);
+      // Dismissing 46 says nothing about 47.
+      expect(updateState(45, ios, dismissed: 46).level, UpdateLevel.available);
+    });
+
+    test('below the minimum it is required, and cannot be dismissed', () {
+      final state = updateState(39, ios, dismissed: 47);
+      expect(state.level, UpdateLevel.required);
+      expect(state.release.latestBuild, 47);
+    });
+  });
+
+  group('where the install came from', () {
     test('read from the platform names', () {
       expect(InstallSource.fromName('play'), InstallSource.play);
       expect(InstallSource.fromName('testflight'), InstallSource.testFlight);
@@ -94,42 +103,17 @@ void main() {
       expect(InstallSource.fromName(null), InstallSource.unknown);
       expect(InstallSource.fromName('amazon'), InstallSource.unknown);
     });
-  });
 
-  group('saying so on opening', () {
-    final now = DateTime.utc(2026, 12, 7, 8);
-
-    test('a build never mentioned is mentioned at once', () {
-      expect(
-        UpdateOffer.shouldAnnounce(
-          build: 47,
-          lastBuild: null,
-          lastAt: null,
-          now: now,
-        ),
-        isTrue,
-      );
-      expect(
-        UpdateOffer.shouldAnnounce(
-          build: 47,
-          lastBuild: 46,
-          lastAt: now.subtract(const Duration(minutes: 1)),
-          now: now,
-        ),
-        isTrue,
-      );
-    });
-
-    test('the same build again only after a day', () {
-      bool after(Duration d) => UpdateOffer.shouldAnnounce(
-            build: 47,
-            lastBuild: 47,
-            lastAt: now.subtract(d),
-            now: now,
-          );
-      expect(after(const Duration(hours: 2)), isFalse);
-      expect(after(const Duration(hours: 23, minutes: 59)), isFalse);
-      expect(after(const Duration(hours: 24)), isTrue);
+    test('only an install from the computer has nowhere to tap', () {
+      expect(InstallSource.local.updatesFromComputer, isTrue);
+      for (final s in [
+        InstallSource.play,
+        InstallSource.testFlight,
+        InstallSource.appStore,
+        InstallSource.unknown,
+      ]) {
+        expect(s.updatesFromComputer, isFalse);
+      }
     });
   });
 }

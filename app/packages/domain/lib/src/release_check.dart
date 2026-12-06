@@ -1,5 +1,4 @@
-/// Where this install came from, which decides where a newer one comes
-/// from: a store opens, TestFlight opens, or someone plugs the phone in.
+/// Where this install came from (the app's `family/install` channel).
 enum InstallSource {
   play,
   appStore,
@@ -17,103 +16,99 @@ enum InstallSource {
         'local' => local,
         _ => unknown,
       };
+
+  /// No store has this install's next build: someone plugs it in. An
+  /// unknown source keeps the store link, which is right far more often.
+  bool get updatesFromComputer => this == local;
 }
 
-enum UpdateRoute { playStore, appStore, testFlight, fromComputer }
-
-/// The release the family's server announces (`/app/latest.json`, written
-/// by tool/whats_new.py): its build number, version and the notes of the
-/// last few builds. Metadata about the app, never the family's content.
-class LatestRelease {
-  const LatestRelease({
-    required this.build,
-    required this.version,
-    this.notes = const {},
+/// The newest build for one platform, as `GET /v1/app/version` gives it
+/// (docs/releasing.md). The release scripts set it on the server right
+/// after an upload, so a build is announced once it can be installed.
+class AppRelease {
+  const AppRelease({
+    this.latestBuild,
+    this.latestVersion,
+    this.minBuild,
+    this.url,
+    this.fallbackUrl,
   });
 
-  final int build;
-  final String version;
+  final int? latestBuild;
+  final String? latestVersion;
 
-  /// Per build, per language (`en-GB`, `sv`).
-  final Map<int, Map<String, String>> notes;
+  /// Builds below this are no longer supported.
+  final int? minBuild;
 
-  /// Null for anything that isn't an announcement: a server without the
-  /// file answers with whatever it answers, and that is no reason to
-  /// trouble anyone.
-  static LatestRelease? parse(Object? json) {
-    if (json
-        case {
-          'build': final int build,
-          'version': final String version,
-        }) {
-      final raw = (json as Map)['notes'];
-      return LatestRelease(
-        build: build,
-        version: version,
-        notes: {
-          if (raw is Map)
-            for (final MapEntry(:key, :value) in raw.entries)
-              if (int.tryParse('$key') case final b? when value is Map)
-                b: {
-                  for (final MapEntry(key: lang, value: text) in value.entries)
-                    if (text is String) '$lang': text,
-                },
-        },
-      );
-    }
-    return null;
+  /// TestFlight (`itms-beta://…`) or Google Play.
+  final String? url;
+
+  /// The https link when [url] can't be opened (TestFlight not installed).
+  final String? fallbackUrl;
+
+  /// [platform] (`ios` or `android`) out of the whole answer. Anything
+  /// unexpected is no announcement, never an error.
+  static AppRelease forPlatform(Object? answer, String platform) =>
+      answer is Map ? fromJson(answer[platform]) : const AppRelease();
+
+  static AppRelease fromJson(Object? json) {
+    if (json is! Map) return const AppRelease();
+    int? build(Object? v) => v is int && v > 0 ? v : null;
+    String? text(Object? v) => v is String && v.trim().isNotEmpty ? v : null;
+    return AppRelease(
+      latestBuild: build(json['latestBuild']),
+      latestVersion: text(json['latestVersion']),
+      minBuild: build(json['minBuild']),
+      url: text(json['url']),
+      fallbackUrl: text(json['fallbackUrl']),
+    );
   }
+
+  Map<String, Object?> toJson() => {
+        'latestBuild': latestBuild,
+        'latestVersion': latestVersion,
+        'minBuild': minBuild,
+        'url': url,
+        'fallbackUrl': fallbackUrl,
+      };
+
+  /// "0.9.0 (47)", or just the build.
+  String label() =>
+      latestVersion == null ? '$latestBuild' : '$latestVersion ($latestBuild)';
 }
 
-/// A newer release than this install, and the way to it.
-class UpdateOffer {
-  const UpdateOffer._(this.currentBuild, this.latest, this.route);
+enum UpdateLevel {
+  /// This build is the newest (or the server doesn't know).
+  none,
 
-  final int currentBuild;
-  final LatestRelease latest;
-  final UpdateRoute route;
+  /// A newer build exists: a discreet card, dismissable until the next.
+  available,
 
-  /// Null when this install is the latest, or ahead of it (a build not yet
-  /// announced), or nothing is announced.
-  static UpdateOffer? from({
-    required int currentBuild,
-    required LatestRelease? latest,
-    required InstallSource source,
-  }) {
-    if (latest == null || latest.build <= currentBuild) return null;
-    return UpdateOffer._(
-        currentBuild,
-        latest,
-        switch (source) {
-          InstallSource.play => UpdateRoute.playStore,
-          InstallSource.appStore => UpdateRoute.appStore,
-          InstallSource.testFlight => UpdateRoute.testFlight,
-          InstallSource.local ||
-          InstallSource.unknown =>
-            UpdateRoute.fromComputer,
-        });
+  /// This build is below the minimum: a clear warning that can't be
+  /// dismissed. Everything still works offline.
+  required,
+}
+
+class UpdateState {
+  const UpdateState(this.level, this.release);
+
+  static const none = UpdateState(UpdateLevel.none, AppRelease());
+
+  final UpdateLevel level;
+  final AppRelease release;
+}
+
+/// [build] against [release]; [dismissed] is the latest build whose notice
+/// was dismissed.
+UpdateState updateState(int? build, AppRelease release, {int? dismissed}) {
+  if (build == null || build <= 0) return UpdateState.none;
+  final min = release.minBuild;
+  if (min != null && build < min) {
+    return UpdateState(UpdateLevel.required, release);
   }
-
-  /// What every build since this one brought, newest first, in
-  /// [language] (`sv`, else British English).
-  List<(int, String)> notes(String language) => [
-        for (final MapEntry(key: build, value: text) in latest.notes.entries)
-          if (build > currentBuild && build <= latest.build)
-            if (text[language == 'sv' ? 'sv' : 'en-GB'] ?? text['en-GB']
-                case final line?)
-              (build, line),
-      ]..sort((a, b) => b.$1.compareTo(a.$1));
-
-  /// Whether opening the app should say so: a build not mentioned before
-  /// at once, the same one again only after a day, so it is seen without
-  /// being in the way every time the phone is picked up.
-  static bool shouldAnnounce({
-    required int build,
-    required int? lastBuild,
-    required DateTime? lastAt,
-    required DateTime now,
-  }) =>
-      lastBuild != build ||
-      lastAt == null ||
-      now.difference(lastAt) >= const Duration(days: 1);
+  final latest = release.latestBuild;
+  if (latest != null && latest > build && dismissed != latest) {
+    return UpdateState(UpdateLevel.available, release);
+  }
+  return UpdateState.none;
 }
