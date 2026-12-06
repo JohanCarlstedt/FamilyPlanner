@@ -89,6 +89,7 @@ app.MapRecovery();
 app.MapBlobs();
 app.MapSubscriptions();
 app.MapFeedback();
+app.MapAppVersion();
 
 app.Run();
 
@@ -108,6 +109,9 @@ public class DeviceAuthMiddleware
     private static readonly (string Method, string Path)[] Anonymous =
     {
         ("GET", "/v1/health"),
+        // Which build is the latest: build numbers and links, nothing about
+        // any family, and a phone that isn't paired needs it too.
+        ("GET", AppVersionEndpoints.Path),
         ("POST", "/v1/families"),
         // The billing provider has no device key. Guarded by a shared secret
         // inside the handler instead, and it may only write entitlement.

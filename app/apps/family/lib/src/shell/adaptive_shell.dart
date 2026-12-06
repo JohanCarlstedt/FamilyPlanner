@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:domain/domain.dart';
-
 import '../membership/membership.dart';
 import '../data/family_repository.dart';
 import '../features/people/wishlists_screen.dart';
@@ -18,7 +17,6 @@ import '../features/shopping/share_import.dart';
 import '../location/location_providers.dart';
 import '../routing/tab_navigators.dart';
 import '../common/voice_inbox.dart';
-import '../common/app_update.dart';
 import '../common/whats_new.dart';
 
 /// Window size classes from architecture doc §4 "Adaptive shells".
@@ -123,34 +121,29 @@ class AdaptiveShell extends ConsumerWidget {
     // A relative (a grandparent, say) holds only the gift lists: the rest
     // of the app would be empty for them, so the lists are the app.
     final me = ref.watch(membershipProvider).value?.memberId;
-    final relative = (ref.watch(membersProvider).value ?? const <Member>[]).any(
-      (m) => m.id == me && m.isRelative,
-    );
+    final relative = (ref.watch(membersProvider).value ?? const <Member>[])
+        .any((m) => m.id == me && m.isRelative);
     if (relative) {
-      return const VoiceInbox(
-        child: WhatsNew(child: UpdateNotice(child: WishlistsScreen())),
-      );
+      return const VoiceInbox(child: WhatsNew(child: WishlistsScreen()));
     }
 
     if (size == WindowSize.compact) {
       return VoiceInbox(
         child: WhatsNew(
-          child: UpdateNotice(
-            child: ShareImport(
-              child: Scaffold(
-                body: shell,
-                bottomNavigationBar: NavigationBar(
-                  selectedIndex: shell.currentIndex,
-                  onDestinationSelected: _select,
-                  destinations: [
-                    for (final (i, d) in _destinations.indexed)
-                      NavigationDestination(
-                        icon: _badged(i, Icon(d.icon), waiting),
-                        selectedIcon: _badged(i, Icon(d.selectedIcon), waiting),
-                        label: d.label(context.l10n),
-                      ),
-                  ],
-                ),
+          child: ShareImport(
+            child: Scaffold(
+              body: shell,
+              bottomNavigationBar: NavigationBar(
+                selectedIndex: shell.currentIndex,
+                onDestinationSelected: _select,
+                destinations: [
+                  for (final (i, d) in _destinations.indexed)
+                    NavigationDestination(
+                      icon: _badged(i, Icon(d.icon), waiting),
+                      selectedIcon: _badged(i, Icon(d.selectedIcon), waiting),
+                      label: d.label(context.l10n),
+                    ),
+                ],
               ),
             ),
           ),
@@ -160,35 +153,29 @@ class AdaptiveShell extends ConsumerWidget {
 
     return VoiceInbox(
       child: WhatsNew(
-        child: UpdateNotice(
-          child: ShareImport(
-            child: Scaffold(
-              body: Row(
-                children: [
-                  NavigationRail(
-                    selectedIndex: shell.currentIndex,
-                    onDestinationSelected: _select,
-                    extended: size == WindowSize.expanded,
-                    labelType: size == WindowSize.expanded
-                        ? NavigationRailLabelType.none
-                        : NavigationRailLabelType.all,
-                    destinations: [
-                      for (final (i, d) in _destinations.indexed)
-                        NavigationRailDestination(
-                          icon: _badged(i, Icon(d.icon), waiting),
-                          selectedIcon: _badged(
-                            i,
-                            Icon(d.selectedIcon),
-                            waiting,
-                          ),
-                          label: Text(d.label(context.l10n)),
-                        ),
-                    ],
-                  ),
-                  const VerticalDivider(width: 1),
-                  Expanded(child: shell),
-                ],
-              ),
+        child: ShareImport(
+          child: Scaffold(
+            body: Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: shell.currentIndex,
+                  onDestinationSelected: _select,
+                  extended: size == WindowSize.expanded,
+                  labelType: size == WindowSize.expanded
+                      ? NavigationRailLabelType.none
+                      : NavigationRailLabelType.all,
+                  destinations: [
+                    for (final (i, d) in _destinations.indexed)
+                      NavigationRailDestination(
+                        icon: _badged(i, Icon(d.icon), waiting),
+                        selectedIcon: _badged(i, Icon(d.selectedIcon), waiting),
+                        label: Text(d.label(context.l10n)),
+                      ),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: shell),
+              ],
             ),
           ),
         ),
