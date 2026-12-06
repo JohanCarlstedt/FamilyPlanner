@@ -221,8 +221,8 @@ class WeekMenu {
   }
 
   static DateTime _nearest(List<DateTime> candidates, DateTime day) =>
-      candidates.reduce((a, b) =>
-          a.difference(day).abs() <= b.difference(day).abs() ? a : b);
+      candidates.reduce(
+          (a, b) => a.difference(day).abs() <= b.difference(day).abs() ? a : b);
 }
 
 class _Day {
@@ -265,7 +265,10 @@ class _Day {
       return;
     }
     // "5 portioner | 25–30 minuter", before the dish's own lists start.
-    if (servings == null && minutes == null && groups.isEmpty && steps.isEmpty) {
+    if (servings == null &&
+        minutes == null &&
+        groups.isEmpty &&
+        steps.isEmpty) {
       final s = WeekMenu._servings.firstMatch(line);
       final m = WeekMenu._minutes.firstMatch(line);
       if (s != null || (m != null && line.length < 40)) {

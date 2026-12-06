@@ -15,14 +15,18 @@ void main() {
 
     test('five dinners, Monday to Friday, dated from the week number', () {
       expect(menu.week, 50);
-      expect([for (final d in menu.dishes) d.weekday], [
+      expect([
+        for (final d in menu.dishes) d.weekday
+      ], [
         Weekday.mo,
         Weekday.tu,
         Weekday.we,
         Weekday.th,
         Weekday.fr,
       ]);
-      expect([for (final d in menu.dishes) d.date], [
+      expect([
+        for (final d in menu.dishes) d.date
+      ], [
         DateTime.utc(2026, 12, 7),
         DateTime.utc(2026, 12, 8),
         DateTime.utc(2026, 12, 9),
@@ -72,8 +76,8 @@ void main() {
             'värmetåliga formar. Kör på 190 °C i cirka 25–30 minuter.',
         'Servera gärna med rostat fullkornsbröd.',
       ]);
-      expect(menu.dishes[3].ingredients,
-          isNot(contains(startsWith('Servera'))));
+      expect(
+          menu.dishes[3].ingredients, isNot(contains(startsWith('Servera'))));
     });
 
     test('the kept text holds the method and the notes', () {
@@ -115,7 +119,9 @@ void main() {
         'mån - fiskpinnar\ntis - pasta carbonara\nlördag: tacos\n',
         today: today,
       );
-      expect([for (final d in menu.dishes) (d.weekday, d.title)], [
+      expect([
+        for (final d in menu.dishes) (d.weekday, d.title)
+      ], [
         (Weekday.mo, 'Fiskpinnar'),
         (Weekday.tu, 'Pasta carbonara'),
         (Weekday.sa, 'Tacos'),
@@ -124,8 +130,7 @@ void main() {
     });
 
     test('English days', () {
-      final menu = WeekMenu.read('Week 51\nMonday – Lentil soup',
-          today: today);
+      final menu = WeekMenu.read('Week 51\nMonday – Lentil soup', today: today);
       expect(menu.dishes.single.date, DateTime.utc(2026, 12, 14));
       expect(menu.dishes.single.title, 'Lentil soup');
     });
@@ -137,8 +142,7 @@ void main() {
         today: today,
       );
       expect(menu.dishes, hasLength(1));
-      expect(menu.dishes.single.notes,
-          ['Tisdagens rester räcker till lunch.']);
+      expect(menu.dishes.single.notes, ['Tisdagens rester räcker till lunch.']);
     });
 
     test('text with no days reads as no dishes', () {
