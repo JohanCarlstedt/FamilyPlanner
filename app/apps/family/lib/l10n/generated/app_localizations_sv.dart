@@ -5962,35 +5962,30 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String updateAvailable(String version, int build) {
-    return 'Ny version: $version (bygge $build)';
+  String updateAvailable(String version) {
+    return 'Ny version finns: $version';
   }
 
   @override
-  String get updateInPlay => 'Uppdatera i Google Play';
+  String get updateRequiredTitle =>
+      'Den här versionen stöds inte längre. Uppdatera appen.';
 
   @override
-  String get updateInAppStore => 'Uppdatera i App Store';
+  String get updateAction => 'Uppdatera';
 
   @override
-  String get updateInTestFlight => 'Öppna TestFlight och uppdatera';
+  String get updateDismiss => 'Inte nu';
 
   @override
   String get updateFromComputer =>
-      'Den här enheten uppdateras från datorn. Be en förälder installera den nya versionen.';
+      'Den här enheten uppdateras från datorn: be en förälder installera den nya versionen.';
 
   @override
-  String get updateLater => 'Senare';
+  String get updateCheck => 'Sök efter ny version';
 
   @override
-  String get updateChecking => 'Söker efter uppdateringar…';
+  String get updateCheckLatest => 'Du har den senaste versionen.';
 
   @override
-  String get updateUpToDate => 'Du har den senaste versionen';
-
-  @override
-  String get updateCheckFailed => 'Kunde inte söka efter uppdateringar';
-
-  @override
-  String get updateCheck => 'Sök igen';
+  String get updateCheckUnknown => 'Kunde inte nå servern för att kolla.';
 }

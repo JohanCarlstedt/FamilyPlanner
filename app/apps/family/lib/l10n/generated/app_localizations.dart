@@ -9616,62 +9616,50 @@ abstract class AppLocalizations {
   /// No description provided for @updateAvailable.
   ///
   /// In en, this message translates to:
-  /// **'New version: {version} (build {build})'**
-  String updateAvailable(String version, int build);
+  /// **'New version available: {version}'**
+  String updateAvailable(String version);
 
-  /// No description provided for @updateInPlay.
+  /// No description provided for @updateRequiredTitle.
   ///
   /// In en, this message translates to:
-  /// **'Update in Google Play'**
-  String get updateInPlay;
+  /// **'This version is no longer supported. Update the app.'**
+  String get updateRequiredTitle;
 
-  /// No description provided for @updateInAppStore.
+  /// No description provided for @updateAction.
   ///
   /// In en, this message translates to:
-  /// **'Update in the App Store'**
-  String get updateInAppStore;
+  /// **'Update'**
+  String get updateAction;
 
-  /// No description provided for @updateInTestFlight.
+  /// No description provided for @updateDismiss.
   ///
   /// In en, this message translates to:
-  /// **'Open TestFlight to update'**
-  String get updateInTestFlight;
+  /// **'Not now'**
+  String get updateDismiss;
 
   /// No description provided for @updateFromComputer.
   ///
   /// In en, this message translates to:
-  /// **'This device gets its updates from the computer. Ask a parent to install the new version.'**
+  /// **'This device gets its updates from the computer: ask a parent to install the new version.'**
   String get updateFromComputer;
-
-  /// No description provided for @updateLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Later'**
-  String get updateLater;
-
-  /// No description provided for @updateChecking.
-  ///
-  /// In en, this message translates to:
-  /// **'Checking for updates…'**
-  String get updateChecking;
-
-  /// No description provided for @updateUpToDate.
-  ///
-  /// In en, this message translates to:
-  /// **'You have the latest version'**
-  String get updateUpToDate;
-
-  /// No description provided for @updateCheckFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t check for updates'**
-  String get updateCheckFailed;
 
   /// No description provided for @updateCheck.
   ///
   /// In en, this message translates to:
-  /// **'Check again'**
+  /// **'Check for a new version'**
   String get updateCheck;
+
+  /// No description provided for @updateCheckLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the latest version.'**
+  String get updateCheckLatest;
+
+  /// No description provided for @updateCheckUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server to check.'**
+  String get updateCheckUnknown;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
@@ -14,10 +13,12 @@ import '../api/server_address.dart';
 import '../data/store_providers.dart';
 import 'l10n.dart';
 
-/// Whether a newer build is out (docs/releasing.md): the family's server
-/// announces the latest release at `/app/latest.json`, this install knows
-/// its own build from the notes bundled with it, and the platform says
-/// where it was installed from, which is where the newer one comes from.
+/// Whether a newer build is out (docs/releasing.md), the way the Smart
+/// Trainer app does it: the server answers `GET /v1/app/version` with the
+/// latest and minimum build per platform, which the release scripts set
+/// right after an upload; this install compares its own build, a card on
+/// Today says so (dismissable until the next build, or not at all below
+/// the minimum), and About has the same with "Check for a new version".
 
 /// This build's number, from the notes bundled with it (tool/whats_new.py;
 /// a test keeps it equal to the pubspec's).
@@ -39,233 +40,270 @@ final installSourceProvider = FutureProvider<InstallSource>((ref) async {
   }
 });
 
-/// What the server announces; null when it can't be reached or announces
-/// nothing. Asked afresh whenever this is read again (invalidated by
-/// "Check for updates").
-final latestReleaseProvider = FutureProvider<LatestRelease?>((ref) async {
-  final server = ref.watch(serverProvider);
-  try {
-    final response = await http
-        .get(server.resolve('/app/latest.json'))
-        .timeout(const Duration(seconds: 10));
-    if (response.statusCode != 200) return null;
-    return LatestRelease.parse(jsonDecode(utf8.decode(response.bodyBytes)));
-  } on Object catch (e) {
-    debugPrint('No release announcement: $e');
-    return null;
+final updateStateProvider =
+    AsyncNotifierProvider<UpdateController, UpdateState>(UpdateController.new);
+
+class UpdateController extends AsyncNotifier<UpdateState> {
+  static const _answerKey = 'appVersion.answer.v1';
+  static const _dismissedKey = 'appVersion.dismissed';
+
+  String get _platform =>
+      defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
+
+  /// From the cache: this runs at start-up, and the last answer is good
+  /// enough to show until the sync cycle asks again.
+  @override
+  Future<UpdateState> build() async {
+    final prefs = await ref.watch(devicePreferencesProvider.future);
+    final build = await ref.watch(currentBuildProvider.future);
+    final raw = await prefs.read(_answerKey);
+    Object? answer;
+    try {
+      answer = raw == null ? null : jsonDecode(raw);
+    } on FormatException {
+      answer = null;
+    }
+    return updateState(
+      build,
+      AppRelease.forPlatform(answer, _platform),
+      dismissed: int.tryParse(await prefs.read(_dismissedKey) ?? ''),
+    );
   }
-});
 
-final updateOfferProvider = FutureProvider<UpdateOffer?>((ref) async {
-  final latest = await ref.watch(latestReleaseProvider.future);
-  if (latest == null) return null;
-  return UpdateOffer.from(
-    currentBuild: await ref.watch(currentBuildProvider.future),
-    latest: latest,
-    source: await ref.watch(installSourceProvider.future),
-  );
-});
+  /// Asks the server. Offline, or a server without the endpoint, keeps the
+  /// cache. True when the server answered.
+  Future<bool> refresh() async {
+    final server = ref.read(serverProvider);
+    try {
+      final response = await http
+          .get(server.resolve('/v1/app/version'))
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) return false;
+      final answer = jsonDecode(utf8.decode(response.bodyBytes));
+      if (answer is! Map) return false;
+      final prefs = await ref.read(devicePreferencesProvider.future);
+      await prefs.write(_answerKey, jsonEncode(answer));
+      ref.invalidateSelf();
+      await future;
+      return true;
+    } on Object catch (e) {
+      debugPrint('App version not checked: $e');
+      return false;
+    }
+  }
 
-/// Opens wherever the newer build is. False when nothing could be opened,
-/// or there is nothing to open (a phone installed from the computer).
-Future<bool> openUpdate(UpdateRoute route) async {
-  const androidId = 'io.github.johancarlstedt.family';
-  const appStoreId = '6814129348';
-  final tries = switch (route) {
-    UpdateRoute.playStore => [
-      Uri.parse('market://details?id=$androidId'),
-      Uri.parse('https://play.google.com/store/apps/details?id=$androidId'),
-    ],
-    UpdateRoute.appStore => [
-      Uri.parse('itms-apps://apps.apple.com/app/id$appStoreId'),
-    ],
-    UpdateRoute.testFlight => [
-      Uri.parse('itms-beta://'),
-      Uri.parse('https://testflight.apple.com/'),
-    ],
-    UpdateRoute.fromComputer => const <Uri>[],
-  };
-  for (final uri in tries) {
+  /// Hides the card on Today until a newer build than [build] comes.
+  Future<void> dismiss(int build) async {
+    final prefs = await ref.read(devicePreferencesProvider.future);
+    await prefs.write(_dismissedKey, '$build');
+    ref.invalidateSelf();
+  }
+
+  /// What About shows: the same, but a dismissed card still counts.
+  Future<UpdateState> undismissed() async {
+    final prefs = await ref.read(devicePreferencesProvider.future);
+    final raw = await prefs.read(_answerKey);
+    Object? answer;
+    try {
+      answer = raw == null ? null : jsonDecode(raw);
+    } on FormatException {
+      answer = null;
+    }
+    return updateState(
+      await ref.read(currentBuildProvider.future),
+      AppRelease.forPlatform(answer, _platform),
+    );
+  }
+}
+
+/// Opens TestFlight or Google Play at the app; the https link when the
+/// first can't be opened (TestFlight not installed).
+Future<bool> openUpdate(AppRelease release) async {
+  for (final url in [release.url, release.fallbackUrl]) {
+    final uri = url == null ? null : Uri.tryParse(url);
+    if (uri == null) continue;
     try {
       if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
         return true;
       }
     } on Object {
-      // The next one, then.
+      continue;
     }
   }
   return false;
 }
 
-/// The button for an offer, or, for a phone installed from the computer,
-/// the sentence saying who to ask.
-class UpdateAction extends StatelessWidget {
-  const UpdateAction({super.key, required this.offer, this.onOpened});
-
-  final UpdateOffer offer;
-  final VoidCallback? onOpened;
+/// A new version on Today: a discreet card that can be dismissed until the
+/// next build, or a clear warning when this build is below the minimum.
+/// A phone installed from the computer gets a sentence instead of a
+/// button: no store has its next build.
+class UpdateCard extends ConsumerWidget {
+  const UpdateCard({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(updateStateProvider).value ?? UpdateState.none;
+    if (state.level == UpdateLevel.none) return const SizedBox.shrink();
     final l10n = context.l10n;
-    final label = switch (offer.route) {
-      UpdateRoute.playStore => l10n.updateInPlay,
-      UpdateRoute.appStore => l10n.updateInAppStore,
-      UpdateRoute.testFlight => l10n.updateInTestFlight,
-      UpdateRoute.fromComputer => null,
-    };
-    if (label == null) {
-      return Text(
-        l10n.updateFromComputer,
-        style: Theme.of(context).textTheme.bodyMedium,
-      );
-    }
-    return FilledButton.icon(
-      icon: const Icon(Icons.system_update),
-      label: Text(label),
-      onPressed: () async {
-        await openUpdate(offer.route);
-        onOpened?.call();
-      },
-    );
-  }
-}
-
-/// What a newer build brings, as the announcement gives it.
-class UpdateNotes extends StatelessWidget {
-  const UpdateNotes({super.key, required this.offer});
-
-  final UpdateOffer offer;
-
-  @override
-  Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final notes = offer.notes(Localizations.localeOf(context).languageCode);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final (build, text) in notes) ...[
-          if (notes.length > 1)
-            Text(
-              context.l10n.whatsNewBuild(build),
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+    final required = state.level == UpdateLevel.required;
+    final release = state.release;
+    final local =
+        ref.watch(installSourceProvider).value?.updatesFromComputer ?? false;
+    return Card(
+      key: Key(required ? 'updateRequired' : 'updateCard'),
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      color: required
+          ? theme.colorScheme.errorContainer
+          : theme.colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
+        child: Row(
+          children: [
+            Icon(required ? Icons.error_outline : Icons.system_update),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    required
+                        ? l10n.updateRequiredTitle
+                        : l10n.updateAvailable(release.label()),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  if (local)
+                    Text(
+                      l10n.updateFromComputer,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                ],
               ),
             ),
-          Text(text, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 8),
-        ],
-      ],
+            if (!local)
+              TextButton(
+                key: const Key('updateOpen'),
+                onPressed: () => openUpdate(release),
+                child: Text(l10n.updateAction),
+              ),
+            if (!required && release.latestBuild != null)
+              IconButton(
+                key: const Key('updateDismiss'),
+                tooltip: l10n.updateDismiss,
+                icon: const Icon(Icons.close),
+                onPressed: () => ref
+                    .read(updateStateProvider.notifier)
+                    .dismiss(release.latestBuild!),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
 
-/// Says so when the app opens and a newer build is out: a build not
-/// mentioned before at once, the same one again a day later. About shows
-/// it always.
-class UpdateNotice extends ConsumerStatefulWidget {
-  const UpdateNotice({super.key, required this.child});
-
-  final Widget child;
+/// The same under About, with "Check for a new version": asks the server
+/// now and says whether this is the latest build, or offers the update.
+/// Not dismissable here.
+class UpdateSection extends ConsumerStatefulWidget {
+  const UpdateSection({super.key});
 
   @override
-  ConsumerState<UpdateNotice> createState() => _UpdateNoticeState();
+  ConsumerState<UpdateSection> createState() => _UpdateSectionState();
 }
 
-class _UpdateNoticeState extends ConsumerState<UpdateNotice> {
-  static const _buildKey = 'update.announcedBuild';
-  static const _atKey = 'update.announcedAt';
-
-  Timer? _wait;
+class _UpdateSectionState extends ConsumerState<UpdateSection> {
+  bool _checking = false;
+  String? _result;
+  UpdateState? _state;
 
   @override
   void initState() {
     super.initState();
-    // Widget tests pump the whole shell and would find the sheet over
-    // every screen they look at.
-    if (!kIsWeb && Platform.environment.containsKey('FLUTTER_TEST')) return;
-    // After "What's new", which an update that has just landed shows
-    // first; this is about the one after it.
-    _wait = Timer(const Duration(seconds: 3), _check);
+    unawaited(_load());
   }
 
-  @override
-  void dispose() {
-    _wait?.cancel();
-    super.dispose();
+  Future<void> _load() async {
+    final state = await ref.read(updateStateProvider.notifier).undismissed();
+    if (mounted) setState(() => _state = state);
   }
 
   Future<void> _check() async {
-    try {
-      final offer = await ref.read(updateOfferProvider.future);
-      if (offer == null || !mounted) return;
-      final prefs = await ref.read(devicePreferencesProvider.future);
-      final now = DateTime.now().toUtc();
-      if (!UpdateOffer.shouldAnnounce(
-        build: offer.latest.build,
-        lastBuild: int.tryParse(await prefs.read(_buildKey) ?? ''),
-        lastAt: DateTime.tryParse(await prefs.read(_atKey) ?? ''),
-        now: now,
-      )) {
-        return;
-      }
-      await prefs.write(_buildKey, '${offer.latest.build}');
-      await prefs.write(_atKey, now.toIso8601String());
-      if (!mounted) return;
-      await showModalBottomSheet<void>(
-        context: context,
-        useRootNavigator: true,
-        isScrollControlled: true,
-        showDragHandle: true,
-        builder: (_) => _UpdateSheet(offer: offer),
-      );
-    } on Object catch (e) {
-      // Never in the way: without it the app is just the app.
-      debugPrint('Update offer not shown: $e');
-    }
+    final l10n = context.l10n;
+    setState(() {
+      _checking = true;
+      _result = null;
+    });
+    final controller = ref.read(updateStateProvider.notifier);
+    final answered = await controller.refresh();
+    final state = await controller.undismissed();
+    if (!mounted) return;
+    setState(() {
+      _checking = false;
+      _state = state;
+      _result = state.level != UpdateLevel.none
+          ? null
+          : answered
+          ? l10n.updateCheckLatest
+          : l10n.updateCheckUnknown;
+    });
   }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
-}
-
-class _UpdateSheet extends StatelessWidget {
-  const _UpdateSheet({required this.offer});
-
-  final UpdateOffer offer;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+    final state = _state ?? UpdateState.none;
+    final available = state.level != UpdateLevel.none;
+    final local =
+        ref.watch(installSourceProvider).value?.updatesFromComputer ?? false;
+    return Card(
+      margin: EdgeInsets.zero,
+      color: available ? theme.colorScheme.secondaryContainer : null,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (available) ...[
               Text(
-                l10n.updateAvailable(offer.latest.version, offer.latest.build),
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: 16),
-              UpdateNotes(offer: offer),
-              const SizedBox(height: 16),
-              UpdateAction(
-                offer: offer,
-                onOpened: () => Navigator.pop(context),
+                state.level == UpdateLevel.required
+                    ? l10n.updateRequiredTitle
+                    : l10n.updateAvailable(state.release.label()),
+                style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.updateLater),
+              if (local)
+                Text(l10n.updateFromComputer)
+              else
+                FilledButton.icon(
+                  key: const Key('aboutUpdateOpen'),
+                  icon: const Icon(Icons.system_update),
+                  label: Text(l10n.updateAction),
+                  onPressed: () => openUpdate(state.release),
+                ),
+              const SizedBox(height: 8),
+            ],
+            OutlinedButton.icon(
+              key: const Key('checkForUpdate'),
+              onPressed: _checking ? null : _check,
+              icon: _checking
+                  ? const SizedBox.square(
+                      dimension: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.refresh),
+              label: Text(l10n.updateCheck),
+            ),
+            if (_result case final text?) ...[
+              const SizedBox(height: 8),
+              Text(
+                text,
+                key: const Key('updateCheckResult'),
+                style: theme.textTheme.bodyMedium,
               ),
             ],
-          ),
+          ],
         ),
       ),
     );

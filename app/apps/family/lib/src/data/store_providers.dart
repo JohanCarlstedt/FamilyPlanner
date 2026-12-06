@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../api/family_api_provider.dart';
 import '../billing/entitlement_provider.dart';
+import '../common/app_update.dart';
 import '../billing/purchases.dart';
 import '../common/l10n.dart';
 import '../integrations/phone_calendars.dart';
@@ -208,6 +209,9 @@ class SyncController extends AsyncNotifier<SyncReport?> {
       failedAt = s;
     }
     await _readPhoneCalendars(store);
+    // Before a failed sync is rethrown: a build too old to sync is the one
+    // that most needs to hear there is a newer one.
+    await _refreshAppVersion();
     if (failed != null) Error.throwWithStackTrace(failed, failedAt!);
     await _syncChat();
     await _fetchFeeds(store);
@@ -239,6 +243,20 @@ class SyncController extends AsyncNotifier<SyncReport?> {
     } catch (e) {
       debugPrint('Clearing unreadable imports failed: $e');
     }
+  }
+
+  DateTime? _appVersionAt;
+
+  /// Whether a newer build is out (docs/releasing.md): at the first sync
+  /// after a start, so a new build shows without waiting, then hourly.
+  Future<void> _refreshAppVersion() async {
+    final now = DateTime.now().toUtc();
+    if (_appVersionAt != null &&
+        now.difference(_appVersionAt!).inMinutes < 60) {
+      return;
+    }
+    _appVersionAt = now;
+    await ref.read(updateStateProvider.notifier).refresh();
   }
 
   DateTime? _entitlementAt;

@@ -27,6 +27,7 @@ import '../../integrations/weather.dart';
 import '../week/week_screen.dart' show weatherIcon;
 import '../away/away_screen.dart';
 import '../search/search_screen.dart';
+import '../../common/app_update.dart';
 import '../assistant/assistant_screen.dart';
 import '../homework/homework_due.dart' show homeworkIcon;
 import '../homework/homework_screen.dart';
@@ -91,6 +92,7 @@ class TodayScreen extends ConsumerWidget {
       },
       body: Column(
         children: [
+          const UpdateCard(),
           const _OneDeviceBanner(),
           const _NotificationsBanner(),
           Expanded(
@@ -1126,8 +1128,7 @@ class _DinnerTonight extends ConsumerWidget {
     final order = FamilySettings.allMealSlots;
     final meals = [
       for (final (_, m)
-          in ref.watch(mealsProvider).value ??
-              const <(String, MealPayload)>[])
+          in ref.watch(mealsProvider).value ?? const <(String, MealPayload)>[])
         if (m.date == today) m,
     ]..sort((a, b) => order.indexOf(a.slot).compareTo(order.indexOf(b.slot)));
     if (meals.isEmpty) return const SizedBox();
@@ -1156,7 +1157,10 @@ class _DinnerTonight extends ConsumerWidget {
                 title: Text(meal.partsOf(recipes).join(' + ')),
                 subtitle: Text(
                   [
-                    if (only) l10n.dinnerTonight else mealSlotName(l10n, meal.slot),
+                    if (only)
+                      l10n.dinnerTonight
+                    else
+                      mealSlotName(l10n, meal.slot),
                     if (members
                             .where((m) => m.id == meal.cookMemberId)
                             .firstOrNull

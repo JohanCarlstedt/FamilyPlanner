@@ -5980,35 +5980,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String updateAvailable(String version, int build) {
-    return 'New version: $version (build $build)';
+  String updateAvailable(String version) {
+    return 'New version available: $version';
   }
 
   @override
-  String get updateInPlay => 'Update in Google Play';
+  String get updateRequiredTitle =>
+      'This version is no longer supported. Update the app.';
 
   @override
-  String get updateInAppStore => 'Update in the App Store';
+  String get updateAction => 'Update';
 
   @override
-  String get updateInTestFlight => 'Open TestFlight to update';
+  String get updateDismiss => 'Not now';
 
   @override
   String get updateFromComputer =>
-      'This device gets its updates from the computer. Ask a parent to install the new version.';
+      'This device gets its updates from the computer: ask a parent to install the new version.';
 
   @override
-  String get updateLater => 'Later';
+  String get updateCheck => 'Check for a new version';
 
   @override
-  String get updateChecking => 'Checking for updates…';
+  String get updateCheckLatest => 'You have the latest version.';
 
   @override
-  String get updateUpToDate => 'You have the latest version';
-
-  @override
-  String get updateCheckFailed => 'Couldn\'t check for updates';
-
-  @override
-  String get updateCheck => 'Check again';
+  String get updateCheckUnknown => 'Couldn\'t reach the server to check.';
 }
