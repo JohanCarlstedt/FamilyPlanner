@@ -27,6 +27,7 @@ import '../../integrations/weather.dart';
 import '../week/week_screen.dart' show weatherIcon;
 import '../away/away_screen.dart';
 import '../search/search_screen.dart';
+import '../assistant/assistant_screen.dart';
 import '../homework/homework_due.dart' show homeworkIcon;
 import '../homework/homework_screen.dart';
 import '../actions/actions_screen.dart';
@@ -56,6 +57,14 @@ class TodayScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(context.l10n.tabToday),
         actions: [
+          // Parents only for now: the assistant changes the calendar with
+          // a parent's reach, and children's requests go through approval.
+          if (ref.watch(membershipProvider).value?.isParent ?? false)
+            IconButton(
+              tooltip: context.l10n.assistantTitle,
+              icon: const Icon(Icons.auto_awesome_outlined),
+              onPressed: () => context.push(AssistantScreen.path),
+            ),
           IconButton(
             tooltip: context.l10n.search,
             icon: const Icon(Icons.search),

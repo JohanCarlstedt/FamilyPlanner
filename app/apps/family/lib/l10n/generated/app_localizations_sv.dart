@@ -5816,4 +5816,148 @@ class AppLocalizationsSv extends AppLocalizations {
   String sizesNote(String name) {
     return 'Fylls i på sakerlistan när något är till $name. Syns för alla som ser ${name}s profil, även barnvakter och mor- och farföräldrar.';
   }
+
+  @override
+  String get assistantTitle => 'Assistent';
+
+  @override
+  String get assistantSubtitle => 'Fråga om kalendern, planera middagar';
+
+  @override
+  String get assistantHint => 'Fråga, eller klistra in en veckomeny…';
+
+  @override
+  String get assistantSend => 'Skicka';
+
+  @override
+  String get assistantEmpty =>
+      'Fråga vad som händer, flytta eller lägg till något, eller klistra in veckans middagar. Varje ändring visas för dig först och sparas bara om du säger ja.';
+
+  @override
+  String get assistantPrivacy =>
+      'Det du skriver här, och de delar av kalendern och menyn som slås upp, skickas från den här telefonen till Anthropic med familjens egen nyckel. Vår server ser inget av det, och samtalet sparas inte. En inklistrad veckomeny läses på telefonen och skickas ingenstans.';
+
+  @override
+  String get assistantNoKey =>
+      'För att svara på frågor behövs familjens Anthropic-nyckel på den här telefonen. En inklistrad veckomeny fungerar utan.';
+
+  @override
+  String get assistantKeyTitle => 'Anthropic API-nyckel';
+
+  @override
+  String get assistantKeyAdd => 'Lägg till nyckel';
+
+  @override
+  String get assistantKeyExplain =>
+      'Assistenten använder Claude med en nyckel från familjens eget konto på console.anthropic.com, som också är dit kostnaden går. Nyckeln sparas i telefonens säkra lagring och används bara för dina frågor.';
+
+  @override
+  String get assistantKeyField => 'API-nyckel';
+
+  @override
+  String get assistantKeySaved =>
+      'En nyckel är sparad; skriv en ny för att byta';
+
+  @override
+  String get assistantKeySave => 'Spara';
+
+  @override
+  String get assistantKeyRemove => 'Ta bort nyckeln';
+
+  @override
+  String get assistantNewConversation => 'Nytt samtal';
+
+  @override
+  String get assistantApprove => 'Spara';
+
+  @override
+  String get assistantDecline => 'Inte nu';
+
+  @override
+  String get assistantApproved => 'Sparat';
+
+  @override
+  String get assistantDeclined => 'Inte sparat';
+
+  @override
+  String get assistantProposeCreate => 'Ny händelse';
+
+  @override
+  String get assistantProposeUpdate => 'Ändra händelse';
+
+  @override
+  String get assistantProposeDelete => 'Ta bort händelse (kan återställas)';
+
+  @override
+  String get assistantProposeMeals => 'Middagar';
+
+  @override
+  String get assistantRetry => 'Försök igen';
+
+  @override
+  String get assistantRefused => 'Assistenten ville inte svara på det.';
+
+  @override
+  String get assistantCutShort => 'Svaret blev avbrutet.';
+
+  @override
+  String get assistantTooManySteps =>
+      'Det krävde för många steg. Försök fråga om mindre åt gången.';
+
+  @override
+  String get assistantFailedOffline => 'Kunde inte nå assistenten.';
+
+  @override
+  String get assistantFailedBadKey =>
+      'Nyckeln godtogs inte. Kontrollera den, eller lägg till en ny.';
+
+  @override
+  String get assistantFailedBilling =>
+      'Familjens Anthropic-konto har inga krediter kvar.';
+
+  @override
+  String get assistantFailedBusy =>
+      'Assistenten är upptagen. Försök igen om en stund.';
+
+  @override
+  String assistantFailedOther(String message) {
+    return 'Något gick fel: $message';
+  }
+
+  @override
+  String assistantFailedSave(String error) {
+    return 'Kunde inte spara: $error';
+  }
+
+  @override
+  String assistantMenuFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count middagar',
+      one: '1 middag',
+    );
+    return 'Veckomeny: $_temp0';
+  }
+
+  @override
+  String assistantIngredients(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ingredienser',
+      one: '1 ingrediens',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assistantReplaces(String title) {
+    return 'ersätter $title';
+  }
+
+  @override
+  String assistantWho(String names) {
+    return 'Med $names';
+  }
 }

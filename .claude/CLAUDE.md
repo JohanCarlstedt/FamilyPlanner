@@ -526,6 +526,15 @@ The icon and the store screenshots are rendered, not stored:
 the real screens with the invented household. The test engine ships no
 fonts; both load them from the Flutter SDK.
 
+The assistant (docs/assistant.md): a chat that reads and proposes changes
+to the calendar and menu. The phone calls Claude with the family's own key
+(secure storage, removed by `Unbind`); our server is never in the path, so
+invariant 1 stands, but Anthropic sees what the conversation sends. Every
+change is a card saved only on yes; repeating events are refused (scope
+and invariant 6 live on the event screen). A pasted week menu is read on
+the phone by `WeekMenu.read` and never sent. Parents only for now. Its tool
+list is short on purpose, like the command allowlist.
+
 Not built yet: recovery (Argon2id), member reminder defaults, iOS
 flavours (need Xcode schemes), a photo of the whiteboard read into
 homework (OCR in front of the confirm screen that already exists).
