@@ -45,6 +45,7 @@ export 'src/shopping/shopping_merge.dart';
 export 'src/shopping/spoken_items.dart';
 export 'src/shopping/things.dart';
 export 'src/shopping/units.dart';
+export 'src/shopping/week_menu.dart';
 export 'src/weather.dart';
 export 'src/vault.dart';
 export 'src/week_number.dart';
