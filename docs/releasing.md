@@ -1,7 +1,8 @@
 # Releasing a new version
 
 What happens, in order, from a merged change to every phone in the family
-running it. The store details are in `docs/play-store.md` and
+running it, and how the phones hear about it. The same scheme as the Smart
+Trainer app. Store details are in `docs/play-store.md` and
 `docs/ios-devices.md`; this is the sequence.
 
 ## 1. Number and notes
@@ -10,51 +11,62 @@ running it. The store details are in `docs/play-store.md` and
   must go up by one every release: Play and App Store Connect refuse a
   number they have seen.
 - Write `release-notes/<build>.json` (`en-GB` and `sv`) and
-  `release-notes/<build>-play.txt`. Play caps each language at 500
-  characters.
-- Run `python3 tool/whats_new.py` from `app/apps/family`. It writes
-  `assets/whats_new.json` (shown once in the app after the update) and
-  `infra/site/latest.json` (the release the server announces, below).
+  `release-notes/<build>-play.txt` (`<en-GB>…</en-GB><sv-SE>…</sv-SE>`).
+  Play caps each language at 500 characters.
+- `python3 tool/whats_new.py` from `app/apps/family` bundles the notes
+  shown once in the app after it updates (both scripts run it too).
 
-## 2. Build and upload
+## 2. Build, upload, announce
 
 ```bash
-cd app/apps/family
-flutter build appbundle --release --flavor prod --dart-define=API_BASE_URL=https://<server>
-scripts/ios-testflight.sh https://<server> <build>    # from the repo root
+scripts/play-release.sh https://<server>          # Android → Play internal testing
+scripts/ios-testflight.sh https://<server> <build> # iOS → TestFlight
 ```
 
-The AAB goes to Play Console → Testing → Internal testing by hand; there
-is no upload key for the Play API yet. The iOS script uploads by itself
-with the App Store Connect key in `secrets/appstore.env`. If App Store
-Connect answers `REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED`, Apple wants an
-updated agreement accepted by the account holder before anything uploads.
+Each builds, uploads, and only once the upload has succeeded tells the
+server this is the latest build for its platform
+(`scripts/publish-server-version.sh`: `APP_LATEST_{IOS,ANDROID}_{BUILD,VERSION}`
+in the server's `family/infra/.env`, then `docker compose up -d api`, over
+ssh to `family@2.29.40.14`). A build announced before it can be installed
+would send people to a store that does not have it; that is why this is
+part of the upload and not of deploying.
+
+`--dry-run` on the Play script shows what it would do; `--draft` uploads a
+draft and announces nothing. `SKIP_SERVER_VERSION=1` leaves the server
+alone for either.
+
+- **Play** needs the service account in `secrets/play-service-account.json`
+  with "Release to testing tracks" for Family Planner (Play Console → Users
+  and permissions). Without it the upload stops; upload the AAB by hand and
+  run `scripts/publish-server-version.sh android <build> <version>`.
+- **App Store Connect** uploads with the key in `secrets/appstore.env`, by
+  Apple id (`ASC_APPLE_ID`, default Family Planner Pro's). If it answers
+  `REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED`, Apple wants an updated
+  agreement accepted by the account holder first, and it can take a few
+  minutes after that to reach uploads.
 
 Children's devices can't use TestFlight or Play testing (under 13), so
 they are installed from the Mac: `scripts/ios-device.sh <udid> <server>`
 by cable, and `adb install -r` for an Android phone.
 
-## 3. Announce it
+## 3. What the phones see
 
-```bash
-scripts/deploy.sh <user@host>
-```
+`GET /v1/app/version` (anonymous; `AppVersionEndpoints`) answers the
+latest and minimum build per platform with the link to TestFlight or Play.
+Build numbers and links only, nothing about any family, so invariant 1 is
+untouched. The app (`common/app_update.dart`, rules in domain
+`release_check.dart`):
 
-This sends `infra/`, and with it `infra/site/latest.json`, which Caddy
-serves at `/app/latest.json`. Every installed app reads it on opening and
-on About:
+- asks at the first sync after a start, then hourly, and keeps the answer,
+  so the card shows offline too;
+- **Today** shows a discreet card, "New version available: 0.9.0 (47)",
+  with Update, dismissable until the next build;
+- below `APP_MIN_*_BUILD` the card is a warning that cannot be dismissed;
+- **About** has the same and "Check for a new version", which asks now;
+- **Update** opens TestFlight or Google Play. A phone installed from the
+  Mac (`family/install` channel: Android's installer package, or on iOS an
+  embedded provisioning profile) gets a sentence saying a parent installs
+  it instead, since no store has its next build.
 
-- **Opening the app** shows the new version and its notes once, then
-  again a day later if it is still not installed (`UpdateOffer` in domain).
-- **About** always says whether this is the latest version, with a
-  button to check again.
-- **The button** goes where this install gets its updates: Google Play,
-  TestFlight or the App Store. A phone installed from the Mac gets a
-  sentence saying a parent has to install it (`family/install` channel:
-  Android's installer package; on iOS, an embedded provisioning profile
-  means installed from Xcode).
-
-Deploy only after the builds are available in the stores, or the button
-opens a store that does not have the new version yet. The file holds
-build numbers and release notes, nothing about any family, so it stays
-outside invariant 1.
+Setting a minimum by hand: `APP_MIN_IOS_BUILD` / `APP_MIN_ANDROID_BUILD` in
+the server's `infra/.env`, then `docker compose up -d api`.
