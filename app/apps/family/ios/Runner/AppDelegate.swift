@@ -38,6 +38,22 @@ import UserNotifications
       .setMethodCallHandler { call, result in
         result(call.method == "hasKey" ? !key.isEmpty : FlutterMethodNotImplemented)
       }
+    // Where this install came from, so an update offer points at the place
+    // the newer build will arrive. A build from Xcode or the device script
+    // carries its provisioning profile; TestFlight and the App Store strip
+    // it, and only TestFlight's receipt is a sandbox one.
+    FlutterMethodChannel(name: "family/install", binaryMessenger: messenger)
+      .setMethodCallHandler { call, result in
+        guard call.method == "source" else { return result(FlutterMethodNotImplemented) }
+        #if targetEnvironment(simulator)
+          return result("local")
+        #endif
+        if Bundle.main.path(forResource: "embedded", ofType: "mobileprovision") != nil {
+          return result("local")
+        }
+        let receipt = Bundle.main.appStoreReceiptURL?.lastPathComponent
+        result(receipt == "sandboxReceipt" ? "testflight" : "appstore")
+      }
     // What Siri was asked to add or log while the app was closed: kept in
     // the group, handed over when Dart asks, then cleared.
     FlutterMethodChannel(name: "family/voice", binaryMessenger: messenger)

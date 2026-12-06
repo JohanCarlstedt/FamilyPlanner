@@ -535,6 +535,13 @@ and invariant 6 live on the event screen). A pasted week menu is read on
 the phone by `WeekMenu.read` and never sent. Parents only for now. Its tool
 list is short on purpose, like the command allowlist.
 
+Updates (docs/releasing.md): `tool/whats_new.py` also writes
+`infra/site/latest.json`, which Caddy serves at `/app/latest.json`; the
+app compares it with its bundled build on opening (once per build, again
+after a day) and on About, and the button follows where it was installed
+from (`family/install`: Play, TestFlight, App Store, or from the Mac).
+Deploy it only once the builds are in the stores.
+
 Not built yet: recovery (Argon2id), member reminder defaults, iOS
 flavours (need Xcode schemes), a photo of the whiteboard read into
 homework (OCR in front of the confirm screen that already exists).

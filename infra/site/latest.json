@@ -1,0 +1,46 @@
+{
+ "build": 46,
+ "version": "0.8.0",
+ "notes": {
+  "46": {
+   "en-GB": "New for parents: an assistant. Ask what's on, or have it add, move or remove an event or plan dinners; every change is shown first and saved only on yes. It runs on Claude with your family's own Anthropic key, straight from your phone, never via our server. Paste a week's dinners and they go into the meal plan with ingredients and method, read on the phone, no key needed.",
+   "sv": "Nytt för föräldrar: en assistent. Fråga vad som händer, eller låt den lägga till, flytta eller ta bort en händelse eller planera middagar; varje ändring visas först och sparas bara om du säger ja. Den använder Claude med familjens egen Anthropic-nyckel, direkt från telefonen, aldrig via vår server. Klistra in veckans middagar så hamnar de i matsedeln med ingredienser och tillagning, lästa på telefonen, utan nyckel."
+  },
+  "45": {
+   "en-GB": "Say it instead of typing it: a microphone sits beside every field where you write words, from to-dos and chat to recipes and wishes. On the shopping lists, \"milk, eggs and bread\" said into the list becomes three items at once, and \"football boots and shin pads for Leo\" goes on the things list as Leo's, in his size.",
+   "sv": "Säg det i stället för att skriva: en mikrofon finns vid varje fält där du skriver ord, från att göra och chatt till recept och önskningar. På inköpslistorna blir \"mjölk, ägg och bröd\" tre varor direkt, och \"fotbollsskor och benskydd till Leo\" hamnar på sakerlistan som Leos, i hans storlek."
+  },
+  "44": {
+   "en-GB": "Fixes a crash when making a new shopping list, renaming one or changing an item, and when adding a school plan link. Everything from the last update is here: the things list for shoes, clothes, school and football kit, with who it is for, the size, when it is needed and who is buying it.",
+   "sv": "Rättar en krasch när en ny inköpslista skapades, en lista bytte namn eller en vara ändrades, och när en skolplanslänk lades till. Allt från förra uppdateringen finns kvar: sakerlistan för skor, kläder, skola och fotboll, med vem det är till, storlek, när det behövs och vem som köper."
+  },
+  "43": {
+   "en-GB": "A things list beside the food: shoes, clothes, school things and football kit. Each thing says who it is for, the size, when it is needed and who is buying it, and Ordered stops a parcel on its way being bought twice. Group it by kind or by person. \"Football boots for Leo\", typed or said, goes on Leo's list in Leo's size, from a new size card on each member. Make one with New list, then Things.",
+   "sv": "En sakerlista bredvid maten: skor, kläder, skolsaker och fotbollsgrejer. Varje sak visar vem den är till, storlek, när den behövs och vem som köper, och Beställd hindrar att ett paket på väg köps två gånger. Gruppera per kategori eller per person. \"Fotbollsskor till Leo\", skrivet eller sagt, hamnar på Leos rad i Leos storlek, från ett nytt storlekskort på varje medlem. Skapa den med Ny lista och sedan Saker."
+  },
+  "42": {
+   "en-GB": "Cooking mode now opens straight from the meal plan: tap the pot on a planned meal and the recipe opens for that meal's portions, with ingredients and steps to swipe between and the screen kept on. A meal with a side dish asks which one you are cooking.",
+   "sv": "Matlagningsläget öppnas nu direkt från matsedeln: tryck på grytan vid en planerad måltid så öppnas receptet för måltidens portioner, med ingredienser och steg att svepa mellan och skärmen tänd. En måltid med tillbehör frågar vilken du lagar."
+  },
+  "41": {
+   "en-GB": "Recipes are now also under More, and every recipe has a cooking mode: the screen stays on, the ingredients are shown large for the portions you chose, and you swipe over to the steps, fetched from the recipe's page. Tap an ingredient or a step to tick it off.",
+   "sv": "Recepten finns nu också under Mer, och varje recept har ett matlagningsläge: skärmen hålls tänd, ingredienserna visas stort för antalet portioner, och du sveper över till stegen, hämtade från receptets sida. Tryck på en ingrediens eller ett steg för att bocka av det."
+  },
+  "40": {
+   "en-GB": "Tasks can be edited afterwards, and every form now has Cancel. The family calendar from Google or iCloud is found and offered, and each phone calendar shows when it was last read. Passwords are now a vault: logins, notes, cards, IDs and Wi-Fi, with search, folders, favourites, a password generator, a security check and history. Save them for the family, the parents, the children or just you.",
+   "sv": "Uppgifter kan ändras i efterhand, och alla formulär har nu Avbryt. Familjekalendern från Google eller iCloud hittas och erbjuds, och varje telefonkalender visar när den senast lästes. Lösenorden är nu ett valv: inloggningar, anteckningar, kort, legitimationer och Wi-Fi, med sök, mappar, favoriter, lösenordsgenerator, säkerhetskoll och historik. Spara för familjen, föräldrarna, barnen eller bara dig."
+  },
+  "39": {
+   "en-GB": "An event you create for other people now stays in your own view, including on Mine and Today; before, it disappeared from your phone when you saved it and looked unsaved. Also fixed: choosing who is responsible no longer breaks when you add a second person, and the meeting time is kept for events at a saved place.",
+   "sv": "En händelse du skapar åt andra syns nu också hos dig själv, även i Mina och på Idag; tidigare försvann den från din telefon när du sparade och såg osparad ut. Rättat också: att välja vem som ansvarar går inte längre sönder när du lägger till en person till, och samlingstiden behålls för händelser på en sparad plats."
+  },
+  "38": {
+   "en-GB": "Remove tasks: hold one to pick several, or swipe one away. A repeating event now has a start and an end date you can set. In the towns, plots kept for the school and other town buildings show a sign and say what they are waiting for, and the town opens new land sooner. On Android, long-press the app icon and choose Add to shopping list to say what to buy.",
+   "sv": "Ta bort uppgifter: håll på en för att välja flera, eller svep bort en. En återkommande händelse har nu ett start- och slutdatum som du kan ställa in. I städerna har tomter som sparas åt skolan och andra stadsbyggnader en skylt som säger vad de väntar på, och stan öppnar ny mark tidigare. På Android: håll på appikonen och välj Lägg till på inköpslistan för att säga vad som ska köpas."
+  },
+  "37": {
+   "en-GB": "The children's towns come alive: choose who you are and walk your own streets, with a home of your own to decorate. Snow in winter, rain when it rains, and the town celebrates Christmas, Easter, Midsummer and your birthday. A zoo and farms with animals, game day at the arena, and tap to put out fires or catch thieves and escaped animals. A town paper every Monday, and a railway to visit your siblings' towns.",
+   "sv": "Barnens städer vaknar till liv: välj vem du är och gå på dina egna gator, med ett eget hem att pynta. Snö på vintern, regn när det regnar, och stan firar jul, påsk, midsommar och din födelsedag. Djurpark och bondgårdar med djur, matchdag på arenan, och tryck för att släcka bränder eller fånga tjuvar och rymda djur. Stadsbladet varje måndag, och en järnväg för att hälsa på i syskonens städer."
+  }
+ }
+}

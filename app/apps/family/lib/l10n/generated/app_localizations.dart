@@ -9612,6 +9612,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'With {names}'**
   String assistantWho(String names);
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'New version: {version} (build {build})'**
+  String updateAvailable(String version, int build);
+
+  /// No description provided for @updateInPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Update in Google Play'**
+  String get updateInPlay;
+
+  /// No description provided for @updateInAppStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Update in the App Store'**
+  String get updateInAppStore;
+
+  /// No description provided for @updateInTestFlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Open TestFlight to update'**
+  String get updateInTestFlight;
+
+  /// No description provided for @updateFromComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'This device gets its updates from the computer. Ask a parent to install the new version.'**
+  String get updateFromComputer;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates…'**
+  String get updateChecking;
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the latest version'**
+  String get updateUpToDate;
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check for updates'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get updateCheck;
 }
 
 class _AppLocalizationsDelegate

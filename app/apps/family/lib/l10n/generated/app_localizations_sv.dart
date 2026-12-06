@@ -5960,4 +5960,37 @@ class AppLocalizationsSv extends AppLocalizations {
   String assistantWho(String names) {
     return 'Med $names';
   }
+
+  @override
+  String updateAvailable(String version, int build) {
+    return 'Ny version: $version (bygge $build)';
+  }
+
+  @override
+  String get updateInPlay => 'Uppdatera i Google Play';
+
+  @override
+  String get updateInAppStore => 'Uppdatera i App Store';
+
+  @override
+  String get updateInTestFlight => 'Öppna TestFlight och uppdatera';
+
+  @override
+  String get updateFromComputer =>
+      'Den här enheten uppdateras från datorn. Be en förälder installera den nya versionen.';
+
+  @override
+  String get updateLater => 'Senare';
+
+  @override
+  String get updateChecking => 'Söker efter uppdateringar…';
+
+  @override
+  String get updateUpToDate => 'Du har den senaste versionen';
+
+  @override
+  String get updateCheckFailed => 'Kunde inte söka efter uppdateringar';
+
+  @override
+  String get updateCheck => 'Sök igen';
 }

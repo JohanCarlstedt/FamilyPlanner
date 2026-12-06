@@ -1619,5 +1619,15 @@
   "assistantMenuFound": "Veckomeny: {count, plural, =1{1 middag} other{{count} middagar}}",
   "assistantIngredients": "{count, plural, =1{1 ingrediens} other{{count} ingredienser}}",
   "assistantReplaces": "ersätter {title}",
-  "assistantWho": "Med {names}"
+  "assistantWho": "Med {names}",
+  "updateAvailable": "Ny version: {version} (bygge {build})",
+  "updateInPlay": "Uppdatera i Google Play",
+  "updateInAppStore": "Uppdatera i App Store",
+  "updateInTestFlight": "Öppna TestFlight och uppdatera",
+  "updateFromComputer": "Den här enheten uppdateras från datorn. Be en förälder installera den nya versionen.",
+  "updateLater": "Senare",
+  "updateChecking": "Söker efter uppdateringar…",
+  "updateUpToDate": "Du har den senaste versionen",
+  "updateCheckFailed": "Kunde inte söka efter uppdateringar",
+  "updateCheck": "Sök igen"
 }

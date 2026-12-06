@@ -26,6 +26,17 @@
 		file_server
 	}
 
+	# The latest release, which every installed app reads to offer the
+	# update (docs/releasing.md). Build numbers and release notes: about
+	# the app, nothing about any family. Never cached, so a release is
+	# offered as soon as it is deployed.
+	handle /app/latest.json {
+		root * /srv
+		rewrite * /latest.json
+		header Cache-Control "no-cache"
+		file_server
+	}
+
 	handle {
 		# Sync waits for changes with a long poll, so the proxy must not give
 		# up before the application does.
