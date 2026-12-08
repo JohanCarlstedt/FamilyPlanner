@@ -1,0 +1,72 @@
+# Is the family's server still up?
+#
+# It runs here rather than on the server, because a machine cannot report
+# that it has stopped. GitHub emails the repository owner when a scheduled
+# workflow fails, and that email is the alarm.
+#
+# Set the address once, as a repository variable, not in this file — the
+# repository is public and the server's address does not need to be:
+#   Settings > Secrets and variables > Actions > Variables > New
+#   FAMILY_API_URL = https://your.server
+# Without it the job says so and stops, so a fork never fails forever.
+name: watch server
+
+on:
+  schedule:
+    # Every fifteen minutes. GitHub runs scheduled jobs late when it is
+    # busy, so treat this as "about four times an hour", not a heartbeat.
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: The server answers
+        env:
+          URL: ${{ vars.FAMILY_API_URL }}
+        run: |
+          if [ -z "$URL" ]; then
+            echo "No FAMILY_API_URL variable set; nothing to watch."
+            exit 0
+          fi
+
+          # Three tries before crying wolf: one dropped packet on the way to
+          # Helsinki is not an outage, and an alarm that fires on noise is an
+          # alarm nobody reads.
+          for attempt in 1 2 3; do
+            if body=$(curl -fsS --max-time 15 "$URL/v1/health"); then
+              echo "$body"
+              case "$body" in
+                *'"status":"ok"'*) exit 0 ;;
+                *) echo "::error::Answered, but not with ok: $body"; exit 1 ;;
+              esac
+            fi
+            echo "attempt $attempt failed"
+            sleep 20
+          done
+
+          # Not the address: this repository is public, and so are the logs
+          # of its workflows.
+          echo "::error::The server did not answer /v1/health three times in a row."
+          exit 1
+
+      - name: The certificate is not about to expire
+        if: ${{ vars.FAMILY_API_URL != '' }}
+        env:
+          URL: ${{ vars.FAMILY_API_URL }}
+        run: |
+          host=$(printf '%s' "$URL" | sed -E 's#^https?://##; s#/.*##')
+          expiry=$(echo | openssl s_client -connect "$host:443" -servername "$host" 2>/dev/null \
+            | openssl x509 -noout -enddate | cut -d= -f2)
+          echo "expires: $expiry"
+          left=$(( ( $(date -d "$expiry" +%s) - $(date +%s) ) / 86400 ))
+          echo "$left days left"
+
+          # Caddy renews at 30 days remaining. Below 14 means renewal has
+          # been failing for a fortnight and nobody noticed — which is the
+          # failure this check exists for.
+          if [ "$left" -lt 14 ]; then
+            echo "::error::Certificate expires in $left days; renewal is not working."
+            exit 1
+          fi
