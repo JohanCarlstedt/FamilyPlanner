@@ -1,7 +1,11 @@
 {
- "build": 46,
- "version": "0.8.0",
+ "build": 47,
+ "version": "0.9.0",
  "notes": {
+  "47": {
+   "en-GB": "Today is tidier: your day in one line at the top, then everything that needs you in one place, then what's next and the day itself. Dinner, to-dos and homework are small tags under \"Also today\"; the jar and the city are further down. The assistant can now read and add to the shopping lists (things for someone go in their size), put the week's menu on the list, and add one-off to-dos.",
+   "sv": "Idag är tydligare: dagen på en rad överst, sedan allt som behöver dig på ett ställe, sedan vad som är näst och själva dagen. Middag, att göra och läxor är små lappar under \"Också idag\"; burken och staden ligger längre ner. Assistenten kan nu läsa och fylla på inköpslistorna (saker till någon i rätt storlek), lägga veckans meny på listan och lägga till saker att göra."
+  },
   "46": {
    "en-GB": "New for parents: an assistant. Ask what's on, or have it add, move or remove an event or plan dinners; every change is shown first and saved only on yes. It runs on Claude with your family's own Anthropic key, straight from your phone, never via our server. Paste a week's dinners and they go into the meal plan with ingredients and method, read on the phone, no key needed.",
    "sv": "Nytt för föräldrar: en assistent. Fråga vad som händer, eller låt den lägga till, flytta eller ta bort en händelse eller planera middagar; varje ändring visas först och sparas bara om du säger ja. Den använder Claude med familjens egen Anthropic-nyckel, direkt från telefonen, aldrig via vår server. Klistra in veckans middagar så hamnar de i matsedeln med ingredienser och tillagning, lästa på telefonen, utan nyckel."
@@ -37,10 +41,6 @@
   "38": {
    "en-GB": "Remove tasks: hold one to pick several, or swipe one away. A repeating event now has a start and an end date you can set. In the towns, plots kept for the school and other town buildings show a sign and say what they are waiting for, and the town opens new land sooner. On Android, long-press the app icon and choose Add to shopping list to say what to buy.",
    "sv": "Ta bort uppgifter: håll på en för att välja flera, eller svep bort en. En återkommande händelse har nu ett start- och slutdatum som du kan ställa in. I städerna har tomter som sparas åt skolan och andra stadsbyggnader en skylt som säger vad de väntar på, och stan öppnar ny mark tidigare. På Android: håll på appikonen och välj Lägg till på inköpslistan för att säga vad som ska köpas."
-  },
-  "37": {
-   "en-GB": "The children's towns come alive: choose who you are and walk your own streets, with a home of your own to decorate. Snow in winter, rain when it rains, and the town celebrates Christmas, Easter, Midsummer and your birthday. A zoo and farms with animals, game day at the arena, and tap to put out fires or catch thieves and escaped animals. A town paper every Monday, and a railway to visit your siblings' towns.",
-   "sv": "Barnens städer vaknar till liv: välj vem du är och gå på dina egna gator, med ett eget hem att pynta. Snö på vintern, regn när det regnar, och stan firar jul, påsk, midsommar och din födelsedag. Djurpark och bondgårdar med djur, matchdag på arenan, och tryck för att släcka bränder eller fånga tjuvar och rymda djur. Stadsbladet varje måndag, och en järnväg för att hälsa på i syskonens städer."
   }
  }
 }

@@ -1,0 +1,6 @@
+<en-GB>
+Today is tidier: your day at the top, then what needs you in one place, then what's next and the day itself. Dinner, to-dos and homework are small tags under "Also today". The assistant can now read and add to the shopping lists, put the week's menu on the list, and add one-off to-dos.
+</en-GB>
+<sv-SE>
+Idag är tydligare: dagen överst, sedan allt som behöver dig på ett ställe, sedan vad som är näst och själva dagen. Middag, att göra och läxor är små lappar under "Också idag". Assistenten kan nu läsa och fylla på inköpslistorna, lägga veckans meny på listan och lägga till saker att göra.
+</sv-SE>
