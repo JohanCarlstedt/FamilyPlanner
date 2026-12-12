@@ -535,6 +535,15 @@ and invariant 6 live on the event screen). A pasted week menu is read on
 the phone by `WeekMenu.read` and never sent. Parents only for now. Its tool
 list is short on purpose, like the command allowlist.
 
+School breaks (More > Lov): the municipalities' breaks are bundled data
+in domain (`school_breaks.dart`, Västra Götaland's sportlov 2027 so far;
+add years and counties there as data). The family's kommun is a settings
+field; a break is added as an ordinary school-break absence for the
+children, and a parent taking a day is a one-day absence that pauses
+nothing — no new kind. On my way (family thread) guesses minutes home from
+the phone's position to the home place as the crow flies (`minutesHome`),
+with no routing provider, and never prompts for location.
+
 Updates (docs/releasing.md), as in Smart Trainer: `GET /v1/app/version`
 (anonymous) answers the latest and minimum build per platform from the
 server's `App:*` configuration, which `scripts/play-release.sh` and
