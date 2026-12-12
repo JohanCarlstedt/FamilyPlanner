@@ -292,6 +292,123 @@ void main() {
     expect(content.last, {'type': 'text', 'text': 'Vänta, inte än'});
     expect(agenda.deleted, isEmpty);
   });
+
+  test('the lists are read at once', () async {
+    final s = session([
+      _reply([_use('t1', 'list_shopping', {})], stop: 'tool_use'),
+      _reply([_text('Mjölk står på listan.')]),
+    ]);
+    await s.send('Vad står på inköpslistan?');
+
+    expect(requests, hasLength(2));
+    final result = (requests.last['messages']! as List).last['content'][0];
+    final lists = jsonDecode(result['content'] as String)['lists'] as List;
+    expect(lists.single['still_needed'].single['item'], '1 l mjölk');
+  });
+
+  test('items wait for a yes and go where the phone put them', () async {
+    final s = session([
+      _reply([
+        _use('t1', 'add_shopping_items', {
+          'items': [
+            {'text': '2 liter mjölk'},
+            {'text': 'vinterskor', 'for_member': 'Lisa'},
+          ],
+        }),
+      ], stop: 'tool_use'),
+      _reply([_text('Klart.')]),
+    ]);
+    await s.send('Mjölk, och vinterskor till Lisa');
+
+    final card = s.entries.last as ProposalEntry;
+    final call = card.call as AddShoppingItems;
+    expect(call.planned.map((i) => i.listName), ['Matlistan', 'Saker']);
+    expect(call.planned.last.size, '34');
+    expect(agenda.shopped, isEmpty, reason: 'nothing before a yes');
+
+    await s.decide(card, yes: true);
+    expect(agenda.shopped, hasLength(2));
+    final result = (requests.last['messages']! as List).last['content'][0];
+    expect(jsonDecode(result['content'] as String), {'saved': 2});
+  });
+
+  test(
+    'the menu goes to the list on a yes, and says what had no recipe',
+    () async {
+      final s = session([
+        _reply([
+          _use('t1', 'menu_to_list', {
+            'from': '2026-12-07',
+            'to': '2026-12-13',
+          }),
+        ], stop: 'tool_use'),
+        _reply([_text('Klart.')]),
+      ]);
+      await s.send('Handla till veckans middagar');
+
+      final card = s.entries.last as ProposalEntry;
+      expect((card.call as MenuToList).plan!.meals, hasLength(2));
+      expect(agenda.menuSynced, isEmpty);
+
+      await s.decide(card, yes: true);
+      expect(agenda.menuSynced.single, (
+        'l-food',
+        DateTime.utc(2026, 12, 7),
+        DateTime.utc(2026, 12, 13),
+      ));
+      final result = (requests.last['messages']! as List).last['content'][0];
+      expect(jsonDecode(result['content'] as String), {
+        'saved': true,
+        'list': 'Matlistan',
+        'meals_without_recipe': ['2026-12-08 Tacos'],
+      });
+    },
+  );
+
+  test(
+    'a menu with no recipes is no card, and the model is told why',
+    () async {
+      final s = session([
+        _reply([
+          _use('t1', 'menu_to_list', {
+            'from': '2027-01-04',
+            'to': '2027-01-10',
+          }),
+        ], stop: 'tool_use'),
+        _reply([_text('Tacos har inget recept.')]),
+      ]);
+      await s.send('Handla till nästa veckas middagar');
+
+      expect(s.entries.whereType<ProposalEntry>(), isEmpty);
+      final result = (requests.last['messages']! as List).last['content'][0];
+      expect(result['is_error'], isTrue);
+      expect(result['content'], contains('Tacos'));
+    },
+  );
+
+  test('a to-do for someone waits for a yes, due at the time said', () async {
+    final s = session([
+      _reply([
+        _use('t1', 'create_action', {
+          'title': 'Ta med matsäck',
+          'for_member': 'Lisa',
+          'due_date': '2026-12-09',
+          'due_time': '07:30',
+        }),
+      ], stop: 'tool_use'),
+      _reply([_text('Klart.')]),
+    ]);
+    await s.send('Lisa ska ha matsäck på onsdag');
+
+    final card = s.entries.last as ProposalEntry;
+    expect(card.who, ['Lisa Andersson']);
+    expect(agenda.todos, isEmpty);
+
+    await s.decide(card, yes: true);
+    final (draft, member) = agenda.todos.single;
+    expect(member, 'm-lisa');
+    expect(draft.due, DateTime.utc(2026, 12, 9, 7, 30));
+  });
 }
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
@@ -382,4 +499,69 @@ class _Agenda implements FamilyAgenda {
 
   @override
   Future<void> addMeals(List<MealDraft> meals) async => planned.addAll(meals);
+
+  final shopped = <PlannedItem>[];
+  final menuSynced = <(String, DateTime, DateTime)>[];
+
+  @override
+  Future<List<Map<String, Object?>>> shopping() async => [
+    {
+      'name': 'Matlistan',
+      'kind': 'food',
+      'still_needed': [
+        {'item': '1 l mjölk'},
+      ],
+    },
+  ];
+
+  @override
+  Future<List<PlannedItem>> planShopping(List<ShoppingAsk> asks) async => [
+    for (final a in asks)
+      a.forName == null
+          ? PlannedItem(text: a.text, listId: 'l-food', listName: 'Matlistan')
+          : PlannedItem(
+              text: a.text,
+              listId: 'l-things',
+              listName: 'Saker',
+              thing: true,
+              memberId: 'm-lisa',
+              memberName: 'Lisa Andersson',
+              size: '34',
+            ),
+  ];
+
+  @override
+  Future<void> addShopping(List<PlannedItem> items) async =>
+      shopped.addAll(items);
+
+  @override
+  Future<MenuPlan> planMenuToList(DateTime from, DateTime to) async =>
+      from == DateTime.utc(2027, 1, 4)
+      ? const MenuPlan(
+          listId: 'l-food',
+          listName: 'Matlistan',
+          meals: [],
+          withoutRecipe: ['2027-01-04 Tacos'],
+        )
+      : const MenuPlan(
+          listId: 'l-food',
+          listName: 'Matlistan',
+          meals: ['2026-12-07 Laxbowl', '2026-12-09 Pasta'],
+          withoutRecipe: ['2026-12-08 Tacos'],
+        );
+
+  @override
+  Future<void> menuToList(MenuPlan plan, DateTime from, DateTime to) async =>
+      menuSynced.add((plan.listId, from, to));
+
+  final todos = <(ActionDraft, String?)>[];
+
+  @override
+  Future<List<Map<String, Object?>>> actions() async => const [];
+
+  @override
+  Future<String> createAction(ActionDraft draft, String? memberId) async {
+    todos.add((draft, memberId));
+    return 'a-${todos.length}';
+  }
 }

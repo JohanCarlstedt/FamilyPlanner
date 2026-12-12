@@ -201,7 +201,15 @@ class _Entry extends ConsumerWidget {
             UpdateEvent() => l10n.assistantProposeUpdate,
             DeleteEvent() => l10n.assistantProposeDelete,
             AddMeals() => l10n.assistantProposeMeals,
-            ListEvents() || ListMeals() => '',
+            AddShoppingItems() => l10n.assistantProposeShopping,
+            CreateAction() => l10n.assistantProposeAction,
+            MenuToList(:final plan) => l10n.assistantProposeMenuToList(
+              plan?.listName ?? '',
+            ),
+            ListEvents() ||
+            ListMeals() ||
+            ListShopping() ||
+            ListActions() => '',
           },
           lines: _proposalLines(context, p),
           decision: p.decision,
@@ -304,7 +312,24 @@ class _Entry extends ConsumerWidget {
         return [
           for (final m in meals) _mealLine(context, m, p.replaces[m.date]),
         ];
-      case ListEvents() || ListMeals():
+      case AddShoppingItems(:final planned):
+        return [
+          for (final i in planned)
+            [i.text, ?i.memberName, ?i.size, '→ ${i.listName}'].join(' · '),
+        ];
+      case MenuToList(:final plan):
+        return [
+          ...plan!.meals,
+          if (plan.withoutRecipe.isNotEmpty)
+            l10n.assistantNoRecipe(plan.withoutRecipe.join(', ')),
+        ];
+      case CreateAction(:final draft, :final memberName):
+        return [
+          draft.title,
+          if (draft.due case final due?) '${_day(due)} ${_time(due)}',
+          if (memberName != null) l10n.assistantWho(memberName),
+        ];
+      case ListEvents() || ListMeals() || ListShopping() || ListActions():
         return const [];
     }
   }

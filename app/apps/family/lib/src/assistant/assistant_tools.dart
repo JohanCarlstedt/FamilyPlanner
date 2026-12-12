@@ -137,6 +137,99 @@ const assistantTools = <Map<String, Object?>>[
       'additionalProperties': false,
     },
   },
+  {
+    'name': 'list_shopping',
+    'description':
+        'The family\'s shopping lists and what is still needed on each: '
+        'food lists, and things lists (clothes, shoes, school kit) whose '
+        'items may say who they are for and in what size.',
+    'strict': true,
+    'input_schema': {
+      'type': 'object',
+      'properties': {},
+      'additionalProperties': false,
+    },
+  },
+  {
+    'name': 'add_shopping_items',
+    'description':
+        'Proposes items for the shopping lists. Write each as a person '
+        'would type it ("2 liter mjölk", "vinterskor"). Give for_member '
+        'when a thing is for someone: it then goes on the things list in '
+        'their size from their size card. Food goes on the food list.',
+    'strict': true,
+    'input_schema': {
+      'type': 'object',
+      'properties': {
+        'items': {
+          'type': 'array',
+          'items': {
+            'type': 'object',
+            'properties': {
+              'text': {'type': 'string'},
+              'for_member': {'type': 'string'},
+            },
+            'required': ['text'],
+            'additionalProperties': false,
+          },
+        },
+      },
+      'required': ['items'],
+      'additionalProperties': false,
+    },
+  },
+  {
+    'name': 'menu_to_list',
+    'description':
+        'Proposes putting the ingredients of the menu\'s recipes between '
+        'two dates, inclusive, on the food list, at each meal\'s portions. '
+        'The phone does the arithmetic and merges with what is already '
+        'there; running it again changes only what changed. Meals without '
+        'a recipe contribute nothing: say so rather than guessing.',
+    'strict': true,
+    'input_schema': {
+      'type': 'object',
+      'properties': {
+        'from': {'type': 'string', 'format': 'date'},
+        'to': {'type': 'string', 'format': 'date'},
+      },
+      'required': ['from', 'to'],
+      'additionalProperties': false,
+    },
+  },
+  {
+    'name': 'list_actions',
+    'description':
+        'Open to-dos (chores and tasks): title, who it is for, and when it '
+        'is due as a wall-clock time. Repeating chores show as their next '
+        'planned to-do.',
+    'strict': true,
+    'input_schema': {
+      'type': 'object',
+      'properties': {},
+      'additionalProperties': false,
+    },
+  },
+  {
+    'name': 'create_action',
+    'description':
+        'Proposes a one-off to-do ("ta med matsäck", "betala träningsavgift"). '
+        'for_member is a member name; leave it out for the person writing. '
+        'Give due_date, and due_time when a time was said. Repeating chores '
+        'cannot be made here: say they are made under To-dos.',
+    'strict': true,
+    'input_schema': {
+      'type': 'object',
+      'properties': {
+        'title': {'type': 'string'},
+        'for_member': {'type': 'string'},
+        'due_date': {'type': 'string', 'format': 'date'},
+        'due_time': {'type': 'string', 'description': 'HH:MM'},
+      },
+      'required': ['title'],
+      'additionalProperties': false,
+    },
+  },
 ];
 
 /// A new event as the assistant proposed it.
@@ -250,12 +343,42 @@ sealed class AssistantCall {
           else
             throw const ToolInputError('each meal must be an object'),
       ]),
+      'list_shopping' => const ListShopping(),
+      'add_shopping_items' => AddShoppingItems([
+        for (final m in i['items'] as List? ?? const [])
+          if (m is Map<String, Object?>)
+            ShoppingAsk(
+              text: _text(m, 'text')!,
+              forName: _text(m, 'for_member', required: false),
+            )
+          else
+            throw const ToolInputError('each item must be an object'),
+      ]),
+      'menu_to_list' => MenuToList(_date(i, 'from')!, _date(i, 'to')!),
+      'list_actions' => const ListActions(),
+      'create_action' => CreateAction(
+        ActionDraft(
+          title: _text(i, 'title')!,
+          forName: _text(i, 'for_member', required: false),
+          due: switch (_date(i, 'due_date', required: false)) {
+            final d? => _at(
+              d,
+              _time(i, 'due_time', required: false) ?? (18, 0),
+            ),
+            null => null,
+          },
+        ),
+      ),
       _ => throw ToolInputError('no tool called ${use.name}'),
     };
   }
 
   /// Whether the person has to say yes first.
-  bool get changes => this is! ListEvents && this is! ListMeals;
+  bool get changes =>
+      this is! ListEvents &&
+      this is! ListMeals &&
+      this is! ListShopping &&
+      this is! ListActions;
 
   static String? _text(
     Map<String, Object?> i,
@@ -356,6 +479,92 @@ class AddMeals extends AssistantCall {
   final List<MealDraft> meals;
 }
 
+class ListShopping extends AssistantCall {
+  const ListShopping();
+}
+
+/// Items asked for; [planned] is filled in once the phone has worked out
+/// which list each goes on, and is what the card shows and Save writes.
+class AddShoppingItems extends AssistantCall {
+  const AddShoppingItems(this.asks, {this.planned = const []});
+  final List<ShoppingAsk> asks;
+  final List<PlannedItem> planned;
+}
+
+/// The menu's recipes to the food list; [plan] as for [AddShoppingItems].
+class MenuToList extends AssistantCall {
+  const MenuToList(this.from, this.to, {this.plan});
+  final DateTime from;
+  final DateTime to;
+  final MenuPlan? plan;
+}
+
+class ListActions extends AssistantCall {
+  const ListActions();
+}
+
+class CreateAction extends AssistantCall {
+  const CreateAction(this.draft, {this.memberId, this.memberName});
+  final ActionDraft draft;
+
+  /// Who it is for, once the name is read back; null for the person
+  /// writing.
+  final String? memberId;
+  final String? memberName;
+}
+
+/// A one-off to-do as asked for. [due] is wall clock, as `DateTime.utc`
+/// fields; 18:00 on the day when only a date was given.
+class ActionDraft {
+  const ActionDraft({required this.title, this.forName, this.due});
+  final String title;
+  final String? forName;
+  final DateTime? due;
+}
+
+class ShoppingAsk {
+  const ShoppingAsk({required this.text, this.forName});
+  final String text;
+  final String? forName;
+}
+
+/// One item as it will be saved: on which list, for whom, in what size.
+class PlannedItem {
+  const PlannedItem({
+    required this.text,
+    required this.listId,
+    required this.listName,
+    this.thing = false,
+    this.memberId,
+    this.memberName,
+    this.size,
+  });
+
+  final String text;
+  final String listId;
+  final String listName;
+  final bool thing;
+  final String? memberId;
+  final String? memberName;
+  final String? size;
+}
+
+/// What [MenuToList] will do: which meals bring ingredients, which have no
+/// recipe to bring any, and the list they go on.
+class MenuPlan {
+  const MenuPlan({
+    required this.listId,
+    required this.listName,
+    required this.meals,
+    required this.withoutRecipe,
+  });
+
+  final String listId;
+  final String listName;
+  final List<String> meals;
+  final List<String> withoutRecipe;
+}
+
 /// A tool call that can't be carried out as written; told to the model,
 /// which can usually correct itself.
 class ToolInputError implements Exception {
@@ -435,4 +644,22 @@ abstract interface class FamilyAgenda {
   Future<void> updateEvent(String id, EventChange change);
   Future<void> deleteEvent(String id);
   Future<void> addMeals(List<MealDraft> meals);
+
+  /// Every active list with the items still needed on it.
+  Future<List<Map<String, Object?>>> shopping();
+
+  /// Where each asked-for item would go; throws [ToolInputError] when the
+  /// family has no list for it or names someone who is not a member.
+  Future<List<PlannedItem>> planShopping(List<ShoppingAsk> asks);
+  Future<void> addShopping(List<PlannedItem> items);
+
+  Future<List<Map<String, Object?>>> actions();
+
+  /// Saves a one-off to-do for [memberId], or for the person writing when
+  /// null. Its reminders are planned by the phones on sync, as for one
+  /// made on the to-do screen.
+  Future<String> createAction(ActionDraft draft, String? memberId);
+
+  Future<MenuPlan> planMenuToList(DateTime from, DateTime to);
+  Future<void> menuToList(MenuPlan plan, DateTime from, DateTime to);
 }

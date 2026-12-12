@@ -53,6 +53,11 @@ to do.
 | `update_event` | change | One-off events only |
 | `delete_event` | change | One-off events only; soft delete, restorable |
 | `add_meals` | change | Dinners by date, replacing that day's dinner |
+| `list_shopping` | read | Active lists and what is still needed (or ordered) on each |
+| `add_shopping_items` | change | Routed as the voice inbox routes: a thing for someone, or plainly a thing, to the things list in their size; food to the food list |
+| `menu_to_list` | change | `FamilyStore.menuToList` over a date range; the card names meals without a recipe, and a range with none is refused |
+| `list_actions` | read | Open to-dos, who for and when due |
+| `create_action` | change | One-off to-dos only; reminders are planned by the phones on sync as for any to-do, so invariant 6 is the planner's as before |
 
 Reads run at once. **Every change is a card** the person answers with
 Save or Not now, and nothing is written before Save: the same rule as the
@@ -96,6 +101,8 @@ included. At most eight calls per thing the person says.
 - Children and teens: they would need the permission rules (requests for
   kids, own events only) applied to every change. Parents only until then.
 - Streaming replies; a reply now arrives whole.
-- Shopping lists, actions, homework: no tools for them yet.
+- Homework, and repeating chores: no tools for them yet.
+- Week letters in the chat (docs/assistant-plan.md, step 3): needs the
+  data-safety wording first, since a pasted letter would go to Anthropic.
 - Gating behind premium: the family pays Anthropic directly, so there is
   nothing for us to charge for unless option 2 is ever taken.

@@ -333,6 +333,60 @@ class AssistantSession {
             ProposalEntry(toolUseId: use.id, call: call, before: before),
           );
           return true;
+        case ListActions():
+          _results[use.id] = _result(use.id, {
+            'actions': await agenda.actions(),
+          });
+          return false;
+        case CreateAction(:final draft):
+          final who = await _members([?draft.forName]);
+          entries.add(
+            ProposalEntry(
+              toolUseId: use.id,
+              who: who.values.toList(),
+              call: CreateAction(
+                draft,
+                memberId: who.keys.firstOrNull,
+                memberName: who.values.firstOrNull,
+              ),
+            ),
+          );
+          return true;
+        case ListShopping():
+          _results[use.id] = _result(use.id, {
+            'lists': await agenda.shopping(),
+          });
+          return false;
+        case AddShoppingItems(:final asks):
+          if (asks.isEmpty) throw const ToolInputError('no items given');
+          entries.add(
+            ProposalEntry(
+              toolUseId: use.id,
+              call: AddShoppingItems(
+                asks,
+                planned: await agenda.planShopping(asks),
+              ),
+            ),
+          );
+          return true;
+        case MenuToList(:final from, :final to):
+          final plan = await agenda.planMenuToList(from, to);
+          if (plan.meals.isEmpty) {
+            throw ToolInputError(
+              plan.withoutRecipe.isEmpty
+                  ? 'No meals are planned between those dates.'
+                  : 'None of the meals between those dates has a recipe, so '
+                        'there is nothing to put on the list: '
+                        '${plan.withoutRecipe.join(', ')}.',
+            );
+          }
+          entries.add(
+            ProposalEntry(
+              toolUseId: use.id,
+              call: MenuToList(from, to, plan: plan),
+            ),
+          );
+          return true;
         case AddMeals(:final meals):
           if (meals.isEmpty) throw const ToolInputError('no meals given');
           entries.add(
@@ -363,7 +417,23 @@ class AssistantSession {
       case AddMeals(:final meals):
         await agenda.addMeals(meals);
         return {'saved': meals.length};
-      case ListEvents() || ListMeals():
+      case AddShoppingItems(:final planned):
+        await agenda.addShopping(planned);
+        return {'saved': planned.length};
+      case MenuToList(:final from, :final to, :final plan):
+        await agenda.menuToList(plan!, from, to);
+        return {
+          'saved': true,
+          'list': plan.listName,
+          if (plan.withoutRecipe.isNotEmpty)
+            'meals_without_recipe': plan.withoutRecipe,
+        };
+      case CreateAction(:final draft, :final memberId):
+        return {
+          'saved': true,
+          'action_id': await agenda.createAction(draft, memberId),
+        };
+      case ListEvents() || ListMeals() || ListShopping() || ListActions():
         throw StateError('reads are never confirmed');
     }
   }
@@ -413,14 +483,16 @@ class AssistantSession {
       'Sunday',
     ];
     return '''
-You are the assistant inside a family organiser app, talking with a parent on their own phone. You help them with the family calendar and the dinner menu.
+You are the assistant inside a family organiser app, talking with a parent on their own phone. You help them with the family calendar, the dinner menu, the shopping lists and the family's to-dos.
 
 Today is ${weekdays[date.weekday - 1]} ${EventView.dateText(date)}, ISO week ${isoWeekNumber(date)}. Times are wall-clock times in $timeZone.
 The family's members: ${names.values.join(', ')}.
 
 Answer in the language the person writes in, briefly: this is read on a phone.
-Look things up with the tools before answering about the calendar or the menu; never guess what is planned.
+Look things up with the tools before answering about the calendar, the menu or the lists; never guess what is planned.
+To shop for the menu, use menu_to_list rather than adding the ingredients one by one: the phone merges amounts with what is already on the list.
 To change anything, call the tool that proposes it. The app shows each proposal as a card the person confirms, so do not ask for permission in text first, and do not say a change is done until the tool result says it was saved.
+When asked how the week looks, read the calendar, the menu and the to-dos and say what needs a decision: clashes, events with no one responsible for a child, days with no dinner planned.
 Repeating events cannot be changed or removed here; say so and suggest opening the event in the calendar.''';
   }
 

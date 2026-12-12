@@ -97,6 +97,7 @@ class AssistantController extends Notifier<AssistantView> {
           agenda: StoreAgenda(
             await ref.read(familyStoreProvider.future),
             await ref.read(familyRepositoryProvider.future),
+            me: ref.read(membershipProvider).value?.memberId,
           ),
           client: null,
           now: DateTime.now,

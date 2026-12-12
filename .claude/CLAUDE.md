@@ -527,7 +527,7 @@ the real screens with the invented household. The test engine ships no
 fonts; both load them from the Flutter SDK.
 
 The assistant (docs/assistant.md): a chat that reads and proposes changes
-to the calendar and menu. The phone calls Claude with the family's own key
+to the calendar, menu, shopping lists and one-off to-dos. The phone calls Claude with the family's own key
 (secure storage, removed by `Unbind`); our server is never in the path, so
 invariant 1 stands, but Anthropic sees what the conversation sends. Every
 change is a card saved only on yes; repeating events are refused (scope
