@@ -81,6 +81,55 @@ void main() {
     );
   });
 
+  // Weekly homework plans one object a week, and nobody ticks the old
+  // ones off: counted, they put "41 more" on a real phone's Today.
+  testWidgets('earlier days\' homework is not counted', (tester) async {
+    await pumpApp(
+      tester,
+      size: _tall,
+      overrides: [
+        homeworkProvider.overrideWith(
+          (ref) => Stream.value([
+            for (var week = 1; week <= 5; week++)
+              (
+                'old-$week',
+                HomeworkPayload.write(
+                  memberId: maja,
+                  title: 'Glosor v$week',
+                  subjectId: null,
+                  dueAt: DateTime.utc(2026, 9, 17 - 7 * week, 8),
+                ),
+              ),
+            (
+              'yesterday',
+              HomeworkPayload.write(
+                memberId: maja,
+                title: 'Igår',
+                subjectId: null,
+                dueAt: DateTime.utc(2026, 9, 16, 21, 30), // 23:30 Stockholm
+              ),
+            ),
+            (
+              'this-morning',
+              HomeworkPayload.write(
+                memberId: leo,
+                title: 'Läsläxa',
+                subjectId: null,
+                dueAt: DateTime.utc(2026, 9, 17, 6), // 08:00 today
+              ),
+            ),
+          ]),
+        ),
+      ],
+    );
+
+    expect(find.text('Leo: Läsläxa'), findsOneWidget);
+    expect(find.textContaining('Glosor v'), findsNothing);
+    expect(find.textContaining('Igår'), findsNothing);
+    expect(find.textContaining(' till'), findsNothing);
+    expect(find.textContaining(' more'), findsNothing);
+  });
+
   testWidgets('nothing due soon shows nothing at all', (tester) async {
     await pumpApp(
       tester,

@@ -468,6 +468,10 @@ class _AlsoToday extends ConsumerWidget {
     // Homework due in the next few days. A child sees their own; a parent
     // sees the children's, because the one person who might do something
     // about Thursday's glosor should not be the only one not told.
+    // From the start of today only: weekly homework plans one object a
+    // week and nobody ticks the old ones off, so counting everything
+    // unfinished put "41 more" on a real phone.
+    final startOfToday = instantOf(today, familyTimeZone);
     final childIds = {
       for (final m in members)
         if (m.isChild && m.isActive) m.id,
@@ -480,7 +484,9 @@ class _AlsoToday extends ConsumerWidget {
                 ? childIds.contains(h.memberId)
                 : h.memberId == membership.memberId) &&
             !h.finished &&
-            (h.dueAt?.isBefore(now.add(const Duration(days: 3))) ?? false))
+            h.dueAt != null &&
+            !h.dueAt!.isBefore(startOfToday) &&
+            h.dueAt!.isBefore(now.add(const Duration(days: 3))))
           h,
     ]..sort((a, b) => (a.dueAt ?? now).compareTo(b.dueAt ?? now));
 
