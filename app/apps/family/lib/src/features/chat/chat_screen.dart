@@ -16,6 +16,7 @@ import '../../membership/membership.dart';
 import '../../reminders/push.dart';
 import '../map/map_screen.dart' show mapOfMember;
 import '../../common/dictation.dart';
+import 'on_my_way.dart';
 
 /// "Anna", "Anna and Erik", "Anna, Erik and Maja".
 String _names(AppLocalizations l10n, List<String> names) => switch (names) {
@@ -664,6 +665,14 @@ class _ThreadScreenState extends ConsumerState<ThreadScreen> {
               ? (family ? l10n.familyThread : '…')
               : conversationName(l10n, conversation, byId, me),
         ),
+        actions: [
+          if (family && ready)
+            IconButton(
+              icon: const Icon(Icons.directions_car_outlined),
+              tooltip: l10n.onMyWay,
+              onPressed: () => showOnMyWay(context, ref),
+            ),
+        ],
       ),
       body: Column(
         children: [
