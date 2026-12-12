@@ -107,7 +107,8 @@ scripts/deploy.sh family@<address>
 
 It sends `backend/` and `infra/` (the site file `infra/caddy/family.caddy`
 included; the proxy reads it from there, and a change to it needs
-`docker exec edge-caddy-1 caddy reload --config /etc/caddy/Caddyfile`),
+`docker exec edge-caddy-1 caddy reload --config /etc/caddy/edge/Caddyfile --adapter caddyfile`,
+which deploy.sh runs itself),
 rebuilds the API image, restarts, and
 waits for the health endpoint — printing the container logs if it never
 answers. Volumes survive; `.env` and `secrets/` are never sent.

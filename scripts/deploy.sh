@@ -36,6 +36,9 @@ echo "Building and restarting"
 # down the Caddy this compose used to run, should one still be there.
 ssh "$host" "docker network inspect edge >/dev/null 2>&1 || docker network create edge"
 ssh "$host" "cd '$dir/infra' && docker compose up -d --build --remove-orphans"
+# The proxy reads infra/caddy/family.caddy from here; reload it so a changed
+# site file takes effect. No proxy yet (a new machine) is not an error.
+ssh "$host" "docker exec edge-caddy-1 caddy reload --config /etc/caddy/edge/Caddyfile --adapter caddyfile 2>/dev/null || echo 'No shared proxy running (repo server-edge); TLS is not up.' >&2"
 
 echo "Waiting for health"
 domain="$(ssh "$host" "sed -n 's/^DOMAIN=//p' '$dir/infra/.env'" | tr -d '\r')"
