@@ -1,7 +1,11 @@
 {
- "build": 48,
- "version": "0.9.1",
+ "build": 49,
+ "version": "0.10.0",
  "notes": {
+  "49": {
+   "en-GB": "New under More: School breaks. Pick your municipality and the year's sportlov is already there for Västra Götaland; add it for the children and see, day by day, which parent is off, with \"I'll take it\" for the days nobody has. Today shows the day's cheapest power hour when prices are on. And the family chat has On my way home: one tap sends roughly when you'll be back.",
+   "sv": "Nytt under Mer: Lov. Välj er kommun så finns årets sportlov redan inlagt för Västra Götaland; lägg in det för barnen och se dag för dag vilken förälder som är ledig, med \"Jag tar dagen\" för dagarna ingen har tagit. Idag visar dagens billigaste eltimme när elpriset är på. Och familjechatten har På väg hem: ett tryck skickar ungefär när du är hemma."
+  },
   "48": {
    "en-GB": "Homework under \"Also today\" now counts only what is due from today on. Earlier weeks that were never ticked off no longer pile up as \"41 more\".",
    "sv": "Läxorna under \"Också idag\" räknar nu bara det som ska in från och med idag. Tidigare veckor som aldrig bockades av samlas inte längre som \"41 till\"."
@@ -37,10 +41,6 @@
   "40": {
    "en-GB": "Tasks can be edited afterwards, and every form now has Cancel. The family calendar from Google or iCloud is found and offered, and each phone calendar shows when it was last read. Passwords are now a vault: logins, notes, cards, IDs and Wi-Fi, with search, folders, favourites, a password generator, a security check and history. Save them for the family, the parents, the children or just you.",
    "sv": "Uppgifter kan ändras i efterhand, och alla formulär har nu Avbryt. Familjekalendern från Google eller iCloud hittas och erbjuds, och varje telefonkalender visar när den senast lästes. Lösenorden är nu ett valv: inloggningar, anteckningar, kort, legitimationer och Wi-Fi, med sök, mappar, favoriter, lösenordsgenerator, säkerhetskoll och historik. Spara för familjen, föräldrarna, barnen eller bara dig."
-  },
-  "39": {
-   "en-GB": "An event you create for other people now stays in your own view, including on Mine and Today; before, it disappeared from your phone when you saved it and looked unsaved. Also fixed: choosing who is responsible no longer breaks when you add a second person, and the meeting time is kept for events at a saved place.",
-   "sv": "En händelse du skapar åt andra syns nu också hos dig själv, även i Mina och på Idag; tidigare försvann den från din telefon när du sparade och såg osparad ut. Rättat också: att välja vem som ansvarar går inte längre sönder när du lägger till en person till, och samlingstiden behålls för händelser på en sparad plats."
   }
  }
 }
