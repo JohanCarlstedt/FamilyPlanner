@@ -194,99 +194,61 @@ class _DateHeader extends ConsumerWidget implements PreferredSizeWidget {
   }
 }
 
+/// Today, answer first (docs: the "answer first" layout, December 2026).
+///
+/// The order is the order of the questions a person brings to the screen:
+/// how does my day look, does anything want me, what is next, and then the
+/// day itself. Everything that only informs, however pleasant, goes below
+/// the day: ten cards above the timeline used to push the day itself off
+/// the screen on an ordinary phone.
 class _TodayBody extends StatelessWidget {
-  /// What else is on today, above the day itself: they scroll with it, so
-  /// a busy day never squeezes the list.
-  static const cards = <Widget>[
-    _CustodyBand(),
-    RequestsCard(),
-    // Everything waiting for this member, questions with a closing time
-    // included: miss one and the family decided without you.
-    InboxCard(),
-    // Nothing at all unless the family has turned rewards on.
-    JarCard(),
-    CityCard(),
-    ActivityCard(),
-    _ReviewCard(),
-    _DinnerTonight(),
-    _TodosToday(),
-    _HomeworkStrip(),
-  ];
-
   const _TodayBody({required this.state});
 
   final TodayState state;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final agenda = state.agenda;
-    if (agenda.entries.isEmpty &&
-        agenda.routines.isEmpty &&
-        agenda.away.isEmpty) {
-      // A quiet today must not hide a busy tomorrow — that is most of why
-      // the screen shows two days at all. The timeline is still built, so
-      // tomorrow appears under its heading below the message.
-      return ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        children: [
-          _DaySummaryCard(state: state),
-          ..._TodayBody.cards,
-          _Message(
-            icon: Icons.wb_sunny_outlined,
-            text: context.l10n.nothingToday,
-          ),
-          ..._timeline(context),
-        ],
-      );
-    }
-
     final nextUp = agenda.nextUp;
+    final quiet =
+        agenda.entries.isEmpty &&
+        agenda.routines.isEmpty &&
+        agenda.away.isEmpty;
+
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
           children: [
             _DaySummaryCard(state: state),
-            ..._TodayBody.cards,
-            const SizedBox(height: 8),
-            for (final a in agenda.away) ...[
-              Card(
-                margin: EdgeInsets.zero,
-                color: Theme.of(context).colorScheme.tertiaryContainer,
-                child: ListTile(
-                  leading: const Icon(Icons.luggage_outlined),
-                  title: Text(
-                    describeAbsence(context.l10n, a, {
-                      for (final m in state.members.values) m.id: m.displayName,
-                    }),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (agenda.unassigned.isNotEmpty) ...[
-              _UnassignedCard(state: state),
-              const SizedBox(height: 12),
-            ],
-            if (agenda.conflicts.isNotEmpty) ...[
-              _ConflictCard(state: state),
-              const SizedBox(height: 12),
-            ],
+            _NeedsYou(state: state),
             if (nextUp != null) ...[
+              const SizedBox(height: 12),
               _NextUpCard(state: state, entry: nextUp),
-              const SizedBox(height: 20),
             ],
-            ..._timeline(context),
+            const SizedBox(height: 20),
+            // The date is already in the bar above.
+            _SectionHeader(label: l10n.todayHeading),
+            for (final a in agenda.away) _AwayCard(state: state, absence: a),
+            if (quiet)
+              _Message(icon: Icons.wb_sunny_outlined, text: l10n.nothingToday)
+            else
+              ..._today(),
+            const _AlsoToday(),
+            ..._tomorrow(context),
+            const _FamilyCorner(),
           ],
         ),
       ),
     );
   }
 
-  /// Events and routines in start order, with a marker at the current time.
-  List<Widget> _timeline(BuildContext context) {
+  /// Today's events and routines in start order, with a marker at the
+  /// current time.
+  List<Widget> _today() {
     final items = [...state.agenda.entries, ...state.agenda.routines]
       ..sort((a, b) => a.start.compareTo(b.start));
 
@@ -297,55 +259,324 @@ class _TodayBody extends StatelessWidget {
         widgets.add(_NowMarker(label: _time.format(state.local(state.now))));
         markerPlaced = true;
       }
-      widgets.add(
-        entry.event.isRoutine
-            ? _RoutineBand(state: state, entry: entry)
-            : _EventTile(state: state, entry: entry),
-      );
+      widgets.add(_entry(entry));
     }
     // The "now" line belongs among today's events. On a day with none it
     // would sit under "nothing today" pointing at nothing.
     if (!markerPlaced && items.isNotEmpty) {
       widgets.add(_NowMarker(label: _time.format(state.local(state.now))));
     }
-
-    // Tomorrow, below today, so the screen covers the evening and the
-    // morning after it — which is the span anyone is actually planning
-    // around at six o'clock. Under its own heading rather than run
-    // together with today's, because "17:00 Football" means two different
-    // things depending on which day it is on.
-    final next = [...state.tomorrow.entries, ...state.tomorrow.routines]
-      ..sort((a, b) => a.start.compareTo(b.start));
-    if (next.isNotEmpty || state.tomorrow.away.isNotEmpty) {
-      widgets
-        ..add(const SizedBox(height: 24))
-        ..add(_TomorrowHeader(state: state));
-      for (final a in state.tomorrow.away) {
-        widgets.add(
-          Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            color: Theme.of(context).colorScheme.tertiaryContainer,
-            child: ListTile(
-              leading: const Icon(Icons.luggage_outlined),
-              title: Text(
-                describeAbsence(context.l10n, a, {
-                  for (final m in state.members.values) m.id: m.displayName,
-                }),
-              ),
-            ),
-          ),
-        );
-      }
-      for (final entry in next) {
-        widgets.add(
-          entry.event.isRoutine
-              ? _RoutineBand(state: state, entry: entry)
-              : _EventTile(state: state, entry: entry),
-        );
-      }
-    }
     return widgets;
   }
+
+  /// Tomorrow, below today, so the screen covers the evening and the
+  /// morning after it — which is the span anyone is actually planning
+  /// around at six o'clock. Under its own heading rather than run together
+  /// with today's, because "17:00 Football" means two different things
+  /// depending on which day it is on. A quiet today must not hide a busy
+  /// tomorrow.
+  List<Widget> _tomorrow(BuildContext context) {
+    final next = [...state.tomorrow.entries, ...state.tomorrow.routines]
+      ..sort((a, b) => a.start.compareTo(b.start));
+    if (next.isEmpty && state.tomorrow.away.isEmpty) return const [];
+    return [
+      const SizedBox(height: 24),
+      _SectionHeader(
+        label: context.l10n.tomorrow,
+        day: state.local(state.now).add(const Duration(days: 1)),
+      ),
+      for (final a in state.tomorrow.away) _AwayCard(state: state, absence: a),
+      for (final entry in next) _entry(entry),
+    ];
+  }
+
+  Widget _entry(AgendaEntry entry) => entry.event.isRoutine
+      ? _RoutineBand(state: state, entry: entry)
+      : _EventTile(state: state, entry: entry);
+}
+
+/// Someone away, on the day it concerns.
+class _AwayCard extends StatelessWidget {
+  const _AwayCard({required this.state, required this.absence});
+
+  final TodayState state;
+  final Absence absence;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.only(bottom: 12),
+    color: Theme.of(context).colorScheme.tertiaryContainer,
+    child: ListTile(
+      leading: const Icon(Icons.luggage_outlined),
+      title: Text(
+        describeAbsence(context.l10n, absence, {
+          for (final m in state.members.values) m.id: m.displayName,
+        }),
+      ),
+    ),
+  );
+}
+
+/// Everything that wants this person, not just their attention, in one
+/// place under one count: clashes, events nobody is responsible for,
+/// children's requests, and the inbox. Nothing at all when nothing waits,
+/// so a calm day looks calm.
+class _NeedsYou extends ConsumerWidget {
+  const _NeedsYou({required this.state});
+
+  final TodayState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isParent = ref.watch(membershipProvider).value?.isParent ?? false;
+    final pending = isParent
+        ? (ref.watch(requestsProvider).value ??
+                  const <(String, RequestPayload)>[])
+              .where((r) => r.$2.state == RequestState.pending)
+              .length
+        : 0;
+    final count =
+        state.agenda.conflicts.length +
+        state.agenda.unassigned.length +
+        pending +
+        ref.watch(inboxProvider).length;
+
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (count > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 16, bottom: 0),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.priority_high_rounded,
+                  size: 18,
+                  color: theme.colorScheme.error,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  context.l10n.needsYou(count),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (state.agenda.conflicts.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: _ConflictCard(state: state),
+          ),
+        if (state.agenda.unassigned.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: _UnassignedCard(state: state),
+          ),
+        // A child's own answered requests show here too: it is where they
+        // look for the answer, though nothing waits on them.
+        const RequestsCard(),
+        const InboxCard(),
+      ],
+    );
+  }
+}
+
+/// A day's heading: "Today" or "Tomorrow", and the date.
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.label, this.day});
+
+  final String label;
+  final DateTime? day;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (day case final day?)
+            Expanded(
+              child: Text(
+                DateFormat(
+                  'EEEE d MMMM',
+                  Localizations.localeOf(context).toLanguageTag(),
+                ).format(day),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What else today holds that is not on the clock: meals, my to-dos and
+/// homework due soon, one chip each, a tap from their own screens. They
+/// used to be three cards above the day; as chips they are still seen
+/// without standing in front of it.
+class _AlsoToday extends ConsumerWidget {
+  const _AlsoToday();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = ref.watch(nowProvider).value;
+    final membership = ref.watch(membershipProvider).value;
+    if (now == null || membership == null) return const SizedBox();
+    final l10n = context.l10n;
+    final local = wallClock(now, familyTimeZone);
+    final today = DateTime.utc(local.year, local.month, local.day);
+    final members = ref.watch(membersProvider).value ?? const <Member>[];
+
+    // Today's meals, in the day's order: dinner alone, or breakfast and
+    // lunch too when the family plans them.
+    final order = FamilySettings.allMealSlots;
+    final meals = [
+      for (final (_, m)
+          in ref.watch(mealsProvider).value ?? const <(String, MealPayload)>[])
+        if (m.date == today) m,
+    ]..sort((a, b) => order.indexOf(a.slot).compareTo(order.indexOf(b.slot)));
+    final recipes = <String, RecipePayload>{
+      for (final (id, r)
+          in ref.watch(recipesProvider).value ??
+              const <(String, RecipePayload)>[])
+        id: r,
+    };
+
+    // My to-dos due today or overdue (spec §3 "How actions surface").
+    final due = dueFor(
+      ref.watch(actionsProvider).value ?? const [],
+      membership.memberId,
+      instantOf(
+        DateTime.utc(local.year, local.month, local.day + 1),
+        familyTimeZone,
+      ),
+    );
+
+    // Homework due in the next few days. A child sees their own; a parent
+    // sees the children's, because the one person who might do something
+    // about Thursday's glosor should not be the only one not told.
+    final childIds = {
+      for (final m in members)
+        if (m.isChild && m.isActive) m.id,
+    };
+    final soon = [
+      for (final (_, h)
+          in ref.watch(homeworkProvider).value ??
+              const <(String, HomeworkPayload)>[])
+        if ((membership.isParent
+                ? childIds.contains(h.memberId)
+                : h.memberId == membership.memberId) &&
+            !h.finished &&
+            (h.dueAt?.isBefore(now.add(const Duration(days: 3))) ?? false))
+          h,
+    ]..sort((a, b) => (a.dueAt ?? now).compareTo(b.dueAt ?? now));
+
+    final chips = <Widget>[
+      for (final meal in meals)
+        ActionChip(
+          avatar: Icon(switch (meal.slot) {
+            'breakfast' => Icons.free_breakfast_outlined,
+            'lunch' => Icons.lunch_dining_outlined,
+            _ => Icons.restaurant_outlined,
+          }, size: 18),
+          label: Text(
+            [
+              meal.partsOf(recipes).join(' + '),
+              if (members.where((m) => m.id == meal.cookMemberId).firstOrNull
+                  case final cook?)
+                l10n.mealCookedBy(cook.displayName),
+            ].join(' · '),
+          ),
+          // Today's week, not the one being planned: from Friday the menu
+          // opens on the week ahead, and today is not in it.
+          onPressed: () => context.go(MenuScreen.pathShowing(today)),
+        ),
+      if (due.isNotEmpty)
+        ActionChip(
+          avatar: const Icon(Icons.task_alt, size: 18),
+          label: Text(
+            due.length == 1 ? due.single.$2.title : l10n.todayTodos(due.length),
+          ),
+          onPressed: () =>
+              context.go('${MoreScreen.path}/${ActionsScreen.segment}'),
+        ),
+      // One chip each, soonest first and named for a parent, because
+      // "Glosor" alone does not say whose; enough to read at a glance
+      // without turning the row into the homework screen.
+      for (final h in soon.take(3))
+        ActionChip(
+          avatar: Icon(homeworkIcon(h), size: 18),
+          label: Text(
+            membership.isParent
+                ? '${members.where((m) => m.id == h.memberId).firstOrNull?.displayName ?? ''}: ${h.title}'
+                : h.title,
+          ),
+          onPressed: () =>
+              context.go('${MoreScreen.path}/${HomeworkScreen.segment}'),
+        ),
+      if (soon.length > 3)
+        ActionChip(
+          label: Text(l10n.hwStripMore(soon.length - 3)),
+          onPressed: () =>
+              context.go('${MoreScreen.path}/${HomeworkScreen.segment}'),
+        ),
+    ];
+    if (chips.isEmpty) return const SizedBox();
+
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.alsoToday,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: chips),
+        ],
+      ),
+    );
+  }
+}
+
+/// The family's own corner, below the days: the jar, the children's city,
+/// "did you go?" for activities, and Friday's review of the week ahead.
+/// Each draws nothing when it has nothing to say.
+class _FamilyCorner extends StatelessWidget {
+  const _FamilyCorner();
+
+  static const cards = <Widget>[
+    _ReviewCard(),
+    ActivityCard(),
+    CityCard(),
+    JarCard(),
+  ];
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.only(top: 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: cards,
+    ),
+  );
 }
 
 /// The day in one line, at the top of the screen.
@@ -404,12 +635,17 @@ class _DaySummaryCard extends ConsumerWidget {
           ),
       ],
     ];
-    // What wants a person, not just their attention, is said apart and in
-    // the colour that means it — a clash buried in a list of counts is a
-    // clash nobody sees.
-    final wants = <String>[
-      if (summary.unassigned > 0) l10n.unassignedCount(summary.unassigned),
-      if (summary.conflicts > 0) l10n.summaryConflicts(summary.conflicts),
+    // Children at the other home right now (spec §3 custody): part of
+    // how the day looks, so it is said here rather than in a card of its
+    // own. What wants a person goes under "Needs you" below.
+    final wall = wallClock(state.now, familyTimeZone);
+    final away = [
+      for (final c in ref.watch(custodyProvider))
+        if (!c.isHere(wall))
+          l10n.custodyAway(
+            state.members[c.childId]?.displayName ?? '',
+            state.members[c.coParentId]?.displayName ?? l10n.custodyOtherHome,
+          ),
     ];
 
     return Padding(
@@ -430,21 +666,21 @@ class _DaySummaryCard extends ConsumerWidget {
               ),
               const SizedBox(height: 4),
               Text(parts.join(' · '), style: theme.textTheme.titleMedium),
-              if (wants.isNotEmpty) ...[
+              for (final line in away) ...[
                 const SizedBox(height: 6),
                 Row(
                   children: [
                     Icon(
-                      Icons.error_outline,
+                      Icons.home_work_outlined,
                       size: 16,
-                      color: theme.colorScheme.error,
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        wants.join(' · '),
+                        line,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.error,
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -454,44 +690,6 @@ class _DaySummaryCard extends ConsumerWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Where today ends and tomorrow starts.
-class _TomorrowHeader extends StatelessWidget {
-  const _TomorrowHeader({required this.state});
-
-  final TodayState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final day = state.local(state.now).add(const Duration(days: 1));
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Text(
-            context.l10n.tomorrow,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              DateFormat(
-                'EEEE d MMMM',
-                Localizations.localeOf(context).toLanguageTag(),
-              ).format(day),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -1108,216 +1306,6 @@ class _ReviewCard extends ConsumerWidget {
               context.go('${MoreScreen.path}/${WeeklyReviewScreen.segment}'),
         ),
       ),
-    );
-  }
-}
-
-/// Tonight's meal from the family's menu, and who's cooking (spec §4: the
-/// join between the calendar and the menu).
-class _DinnerTonight extends ConsumerWidget {
-  const _DinnerTonight();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final now = ref.watch(nowProvider).value;
-    if (now == null) return const SizedBox();
-    final local = wallClock(now, familyTimeZone);
-    final today = DateTime.utc(local.year, local.month, local.day);
-    // Today's meals, in the day's order: dinner alone, or breakfast and
-    // lunch too when the family plans them.
-    final order = FamilySettings.allMealSlots;
-    final meals = [
-      for (final (_, m)
-          in ref.watch(mealsProvider).value ?? const <(String, MealPayload)>[])
-        if (m.date == today) m,
-    ]..sort((a, b) => order.indexOf(a.slot).compareTo(order.indexOf(b.slot)));
-    if (meals.isEmpty) return const SizedBox();
-    final recipes = <String, RecipePayload>{
-      for (final (id, r)
-          in ref.watch(recipesProvider).value ??
-              const <(String, RecipePayload)>[])
-        id: r,
-    };
-    final members = ref.watch(membersProvider).value ?? const <Member>[];
-    final l10n = context.l10n;
-    final only = meals.length == 1 && meals.single.slot == 'dinner';
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: Column(
-          children: [
-            for (final meal in meals)
-              ListTile(
-                leading: Icon(switch (meal.slot) {
-                  'breakfast' => Icons.free_breakfast_outlined,
-                  'lunch' => Icons.lunch_dining_outlined,
-                  _ => Icons.restaurant_outlined,
-                }),
-                title: Text(meal.partsOf(recipes).join(' + ')),
-                subtitle: Text(
-                  [
-                    if (only)
-                      l10n.dinnerTonight
-                    else
-                      mealSlotName(l10n, meal.slot),
-                    if (members
-                            .where((m) => m.id == meal.cookMemberId)
-                            .firstOrNull
-                        case final cook?)
-                      l10n.mealCookedBy(cook.displayName),
-                  ].join(' · '),
-                ),
-                // Today's week, not the one being planned: from Friday the
-                // menu opens on the week ahead, and today is not in it.
-                onTap: () => context.go(MenuScreen.pathShowing(today)),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// My to-dos due today or overdue (spec §3 "How actions surface").
-class _TodosToday extends ConsumerWidget {
-  const _TodosToday();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final now = ref.watch(nowProvider).value;
-    final me = ref.watch(membershipProvider).value?.memberId;
-    if (now == null || me == null) return const SizedBox();
-    final local = wallClock(now, familyTimeZone);
-    final endOfToday = instantOf(
-      DateTime.utc(local.year, local.month, local.day + 1),
-      familyTimeZone,
-    );
-    final due = dueFor(
-      ref.watch(actionsProvider).value ?? const [],
-      me,
-      endOfToday,
-    );
-    if (due.isEmpty) return const SizedBox();
-    final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: ListTile(
-          leading: const Icon(Icons.task_alt),
-          title: Text(l10n.todayTodos(due.length)),
-          subtitle: Text(due.map((a) => a.$2.title).join(' · ')),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () =>
-              context.go('${MoreScreen.path}/${ActionsScreen.segment}'),
-        ),
-      ),
-    );
-  }
-}
-
-/// A child's homework due in the next few days, above their day (spec §10:
-/// a child won't go looking for a homework section).
-class _HomeworkStrip extends ConsumerWidget {
-  const _HomeworkStrip();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final membership = ref.watch(membershipProvider).value;
-    if (membership == null) return const SizedBox();
-    final members = ref.watch(membersProvider).value ?? const <Member>[];
-    final names = {for (final m in members) m.id: m.displayName};
-
-    // A parent used to see nothing here at all, which left the one person
-    // who might do something about Thursday's glosor as the only one not
-    // told about them. A child sees their own; a parent sees the
-    // children's, named, because "Glosor" alone does not say whose.
-    final mine = !membership.isParent;
-    final childIds = {
-      for (final m in members)
-        if (m.isChild && m.isActive) m.id,
-    };
-
-    final now = DateTime.now().toUtc();
-    final soon = [
-      for (final (_, h)
-          in ref.watch(homeworkProvider).value ??
-              const <(String, HomeworkPayload)>[])
-        if ((mine
-                ? h.memberId == membership.memberId
-                : childIds.contains(h.memberId)) &&
-            !h.finished &&
-            (h.dueAt?.isBefore(now.add(const Duration(days: 3))) ?? false))
-          h,
-    ]..sort((a, b) => (a.dueAt ?? now).compareTo(b.dueAt ?? now));
-    if (soon.isEmpty) return const SizedBox();
-
-    // Soonest first, and enough of it to be worth reading at a glance
-    // without turning the card into the homework screen.
-    final lines = [
-      for (final h in soon.take(3))
-        mine ? h.title : '${names[h.memberId] ?? ''}: ${h.title}',
-    ];
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: ListTile(
-          leading: Icon(homeworkIcon(soon.first)),
-          title: Text(context.l10n.hwStrip(soon.length)),
-          subtitle: Text(
-            [
-              lines.join(' · '),
-              if (soon.length > lines.length)
-                context.l10n.hwStripMore(soon.length - lines.length),
-            ].join(' · '),
-          ),
-          onTap: () =>
-              context.go('${MoreScreen.path}/${HomeworkScreen.segment}'),
-        ),
-      ),
-    );
-  }
-}
-
-/// Children who are at the other home right now (spec §3 custody).
-class _CustodyBand extends ConsumerWidget {
-  const _CustodyBand();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final now = ref.watch(nowProvider).value;
-    if (now == null) return const SizedBox();
-    final wall = wallClock(now, familyTimeZone);
-    final members = ref.watch(membersProvider).value ?? const <Member>[];
-    final names = {for (final m in members) m.id: m.displayName};
-    final l10n = context.l10n;
-    final away = [
-      for (final c in ref.watch(custodyProvider))
-        if (!c.isHere(wall)) c,
-    ];
-    return Column(
-      children: [
-        for (final c in away)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Card(
-              margin: EdgeInsets.zero,
-              color: Theme.of(context).colorScheme.tertiaryContainer,
-              child: ListTile(
-                leading: const Icon(Icons.home_work_outlined),
-                title: Text(
-                  l10n.custodyAway(
-                    names[c.childId] ?? '',
-                    names[c.coParentId] ?? l10n.custodyOtherHome,
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

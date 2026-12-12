@@ -3552,6 +3552,23 @@ class AppLocalizationsSv extends AppLocalizations {
   String get tomorrow => 'I morgon';
 
   @override
+  String get todayHeading => 'Idag';
+
+  @override
+  String needsYou(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Behöver dig · $count',
+      one: 'Behöver dig · 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get alsoToday => 'Också idag';
+
+  @override
   String durationDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5890,6 +5907,22 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get assistantProposeMeals => 'Middagar';
+
+  @override
+  String get assistantProposeShopping => 'Lägg på inköpslistorna';
+
+  @override
+  String get assistantProposeAction => 'Ny sak att göra';
+
+  @override
+  String assistantProposeMenuToList(String list) {
+    return 'Ingredienser från menyn till $list';
+  }
+
+  @override
+  String assistantNoRecipe(String meals) {
+    return 'Inget recept, så inget läggs till: $meals';
+  }
 
   @override
   String get assistantRetry => 'Försök igen';

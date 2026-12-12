@@ -6,11 +6,15 @@ import 'package:timezone/data/latest.dart' as tzdata;
 
 import 'support/pump_app.dart';
 
-/// Homework on Today.
+/// Homework on Today, as chips under "Also today".
 ///
 /// The strip existed but returned nothing at all for a parent, which left
 /// the one person who might do something about Thursday's glosor as the
 /// only one in the house not told about them.
+/// Tall enough that the whole of Today is built: the chips sit below the
+/// day, and a list builds only what is near the screen.
+const _tall = Size(390, 3000);
+
 void main() {
   // Today computes its agenda in the family's zone.
   setUpAll(tzdata.initializeTimeZones);
@@ -46,40 +50,41 @@ void main() {
     final soon = DateTime.utc(2026, 9, 18, 8);
     await pumpApp(
       tester,
+      size: _tall,
       overrides: [
         homeworkProvider.overrideWith((ref) => Stream.value(homework(soon))),
       ],
     );
 
-    expect(find.text('Homework: 2 due soon'), findsOneWidget);
     // A title alone does not say whose it is.
-    expect(find.textContaining('Maja: Glosor'), findsOneWidget);
-    expect(find.textContaining('Leo: Läsläxa'), findsOneWidget);
+    expect(find.text('Maja: Glosor'), findsOneWidget);
+    expect(find.text('Leo: Läsläxa'), findsOneWidget);
   });
 
   testWidgets('soonest first', (tester) async {
     final soon = DateTime.utc(2026, 9, 18, 8);
     await pumpApp(
       tester,
+      size: _tall,
       overrides: [
         homeworkProvider.overrideWith((ref) => Stream.value(homework(soon))),
       ],
     );
 
-    final line = tester
-        .widgetList<Text>(find.byType(Text))
-        .map((t) => t.data ?? '')
-        .firstWhere((t) => t.contains('Glosor'));
+    // Reading order: a row above, or further left on the same row.
+    final maja = tester.getTopLeft(find.text('Maja: Glosor'));
+    final leo = tester.getTopLeft(find.text('Leo: Läsläxa'));
     expect(
-      line.indexOf('Glosor') < line.indexOf('Läsläxa'),
+      maja.dy < leo.dy || (maja.dy == leo.dy && maja.dx < leo.dx),
       isTrue,
-      reason: 'Maja\'s is due first: $line',
+      reason: 'Maja\'s is due first: $maja, $leo',
     );
   });
 
   testWidgets('nothing due soon shows nothing at all', (tester) async {
     await pumpApp(
       tester,
+      size: _tall,
       overrides: [
         homeworkProvider.overrideWith(
           (ref) => Stream.value(const <(String, HomeworkPayload)>[]),

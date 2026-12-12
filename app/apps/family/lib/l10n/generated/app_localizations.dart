@@ -5845,6 +5845,24 @@ abstract class AppLocalizations {
   /// **'Tomorrow'**
   String get tomorrow;
 
+  /// No description provided for @todayHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayHeading;
+
+  /// No description provided for @needsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Needs you · 1} other{Needs you · {count}}}'**
+  String needsYou(int count);
+
+  /// No description provided for @alsoToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Also today'**
+  String get alsoToday;
+
   /// No description provided for @durationDays.
   ///
   /// In en, this message translates to:
@@ -9528,6 +9546,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dinners'**
   String get assistantProposeMeals;
+
+  /// No description provided for @assistantProposeShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the shopping lists'**
+  String get assistantProposeShopping;
+
+  /// No description provided for @assistantProposeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'New to-do'**
+  String get assistantProposeAction;
+
+  /// No description provided for @assistantProposeMenuToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients from the menu to {list}'**
+  String assistantProposeMenuToList(String list);
+
+  /// No description provided for @assistantNoRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'No recipe, so nothing added: {meals}'**
+  String assistantNoRecipe(String meals);
 
   /// No description provided for @assistantRetry.
   ///

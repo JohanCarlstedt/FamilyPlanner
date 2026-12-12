@@ -26,7 +26,8 @@ void main() {
 
   group('the switch', () {
     testWidgets('with rewards off, there is no jar anywhere', (tester) async {
-      await pumpApp(tester);
+      // Tall enough to build the whole of Today: the jar is below the day.
+      await pumpApp(tester, size: const Size(390, 3000));
       expect(find.byType(JarCard), findsOneWidget);
       expect(find.text('Family jar'), findsNothing);
     });
@@ -36,10 +37,15 @@ void main() {
     ) async {
       await pumpApp(
         tester,
+        size: const Size(390, 3000),
         overrides: [
           settingsProvider.overrideWith(
             (ref) => Stream.value(
-              const FamilySettings(rewardsOn: true, jarSize: 5, jarFor: 'Pizzakväll'),
+              const FamilySettings(
+                rewardsOn: true,
+                jarSize: 5,
+                jarFor: 'Pizzakväll',
+              ),
             ),
           ),
           contributionsProvider.overrideWith(
@@ -120,7 +126,9 @@ void main() {
       );
       final context = tester.element(find.byType(Scaffold).first);
       Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const WorldScreen(memberId: 'maja')),
+        MaterialPageRoute<void>(
+          builder: (_) => const WorldScreen(memberId: 'maja'),
+        ),
       );
       // The city animates for as long as it is on screen, so it never
       // settles; a few frames are what a person sees on arriving.
@@ -140,7 +148,9 @@ void main() {
       );
     });
 
-    testWidgets('tapping an empty plot asks what to build there', (tester) async {
+    testWidgets('tapping an empty plot asks what to build there', (
+      tester,
+    ) async {
       await openCity(tester);
       tester.widget<CityView>(_cityInWorld).onTapPlot!(9, 9);
       await tester.pump();
@@ -150,7 +160,10 @@ void main() {
       expect(find.text('Park'), findsOneWidget);
       expect(find.text('Street · free'), findsOneWidget);
       // No school yet, so no shops yet — and it says why.
-      expect(find.text('Shops open once your town has a school'), findsOneWidget);
+      expect(
+        find.text('Shops open once your town has a school'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('with a school, shops are there to build', (tester) async {
@@ -179,7 +192,9 @@ void main() {
       await openCity(
         tester,
         who: asAnna,
-        lots: [CityLot(x: 8, y: 9, zone: Zone.home, at: DateTime.utc(2026, 9, 10))],
+        lots: [
+          CityLot(x: 8, y: 9, zone: Zone.home, at: DateTime.utc(2026, 9, 10)),
+        ],
       );
       expect(find.text("Maja's city"), findsOneWidget);
       expect(tester.widget<CityView>(_cityInWorld).onTapPlot, isNull);
@@ -214,7 +229,9 @@ void main() {
       );
       final context = tester.element(find.byType(Scaffold).first);
       Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const WorldScreen(memberId: 'maja')),
+        MaterialPageRoute<void>(
+          builder: (_) => const WorldScreen(memberId: 'maja'),
+        ),
       );
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 200));
@@ -222,19 +239,20 @@ void main() {
       return preferences;
     }
 
-    testWidgets('a child opening their city the first time is told how it works', (
-      tester,
-    ) async {
-      await openMyCity(tester);
-      expect(find.text('How your city grows'), findsOneWidget);
-      expect(
-        find.text(
-          'Tap an empty plot and choose a home, a shop, a park or a street. '
-          'Streets are free.',
-        ),
-        findsOneWidget,
-      );
-    });
+    testWidgets(
+      'a child opening their city the first time is told how it works',
+      (tester) async {
+        await openMyCity(tester);
+        expect(find.text('How your city grows'), findsOneWidget);
+        expect(
+          find.text(
+            'Tap an empty plot and choose a home, a shop, a park or a street. '
+            'Streets are free.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('but only the first time', (tester) async {
       final prefs = MemoryPreferences();
@@ -257,16 +275,21 @@ void main() {
     testWidgets('the family jar says what it is when tapped', (tester) async {
       await pumpApp(
         tester,
+        size: const Size(390, 3000),
         overrides: [
           settingsProvider.overrideWith(
-            (ref) => Stream.value(const FamilySettings(rewardsOn: true, jarSize: 5)),
+            (ref) =>
+                Stream.value(const FamilySettings(rewardsOn: true, jarSize: 5)),
           ),
           contributionsProvider.overrideWith((ref) => const []),
         ],
       );
       await tester.tap(find.text('Family jar'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('It starts empty again every Monday'), findsOneWidget);
+      expect(
+        find.textContaining('It starts empty again every Monday'),
+        findsOneWidget,
+      );
     });
   });
 
@@ -363,23 +386,24 @@ void main() {
       expect(find.text('My city'), findsNothing);
     });
 
-    testWidgets('someone neither parent nor child, like a babysitter, finds neither', (
-      tester,
-    ) async {
-      // Not a member of the family at all: a helper's own member id.
-      await openMore(
-        tester,
-        const Membership(
-          familyId: 'fam-test',
-          memberId: 'sara-the-sitter',
-          deviceId: 'd',
-          isParent: false,
-          trusted: [],
-        ),
-      );
-      expect(find.text('My city'), findsNothing);
-      expect(find.text("The children's cities"), findsNothing);
-    });
+    testWidgets(
+      'someone neither parent nor child, like a babysitter, finds neither',
+      (tester) async {
+        // Not a member of the family at all: a helper's own member id.
+        await openMore(
+          tester,
+          const Membership(
+            familyId: 'fam-test',
+            memberId: 'sara-the-sitter',
+            deviceId: 'd',
+            isParent: false,
+            trusted: [],
+          ),
+        );
+        expect(find.text('My city'), findsNothing);
+        expect(find.text("The children's cities"), findsNothing);
+      },
+    );
   });
 
   testWidgets('fireworks go off and clear themselves away', (tester) async {
