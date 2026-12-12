@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../api/family_api_provider.dart';
 import '../api/server_address.dart';
+import '../assistant/assistant_providers.dart';
 import '../membership/membership.dart';
 
 /// Takes this device out of the family it belongs to.
@@ -67,10 +68,15 @@ class Unbind {
     // Released with the identity it belonged to: whoever sets this phone
     // up next may be joining a different family on a different server.
     await _ref.read(serverProvider.notifier).forget();
+    // The family's assistant key goes with the family.
+    await _ref.read(assistantKeyStoreProvider).clear();
     await _wipeLocalData();
 
     // Rebuilt from nothing: the app is back where a fresh install starts.
     _ref.invalidate(membershipProvider);
+    _ref
+      ..invalidate(assistantProvider)
+      ..invalidate(assistantKeyProvider);
   }
 
   /// The decrypted cache and the command queue. Deleted rather than

@@ -90,6 +90,34 @@ class MainActivity : FlutterActivity() {
                 }
                 result.success(null)
             }
+        // Where this install came from, so an update offer points at the
+        // place the newer build will actually arrive (docs/releasing.md).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "family/install")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "source") {
+                    val installer = try {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            packageManager.getInstallSourceInfo(packageName)
+                                .installingPackageName
+                        } else {
+                            @Suppress("DEPRECATION")
+                            packageManager.getInstallerPackageName(packageName)
+                        }
+                    } catch (e: Exception) {
+                        null
+                    }
+                    result.success(
+                        when (installer) {
+                            "com.android.vending" -> "play"
+                            // adb, Android Studio, a file manager: from the Mac.
+                            null, "com.android.shell" -> "local"
+                            else -> "other"
+                        },
+                    )
+                } else {
+                    result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "family/maps")
             .setMethodCallHandler { call, result ->
                 if (call.method == "hasKey") {

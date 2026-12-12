@@ -3,6 +3,10 @@
 #
 #   scripts/ios-testflight.sh https://family.example.com [build-number]
 #
+# After the upload the server is told this is the latest iOS build, so the
+# apps offer it (scripts/publish-server-version.sh; SKIP_SERVER_VERSION=1
+# leaves it out).
+#
 # The API address is compiled in, so it must be one the phones can reach
 # from anywhere — a LAN address gives a build that only works at home.
 # Needs a paid Apple account: the app group and push aren't available
@@ -150,7 +154,10 @@ fi
 echo "Uploading build $build to App Store Connect..."
 # Kept out of the pipeline's exit status on purpose: altool says plenty
 # that is not an error, and the words it uses are what decide this.
-upload="$(xcrun altool --upload-app -f "$ipa" -t ios \
+# By Apple id rather than bundle id: altool once could not find the app
+# by its bundle id while App Store Connect listed it fine.
+apple_id="${ASC_APPLE_ID:-6814129348}"
+upload="$(xcrun altool --upload-app -f "$ipa" -t ios --apple-id "$apple_id" \
   --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 || true)"
 echo "$upload" | grep -E "UPLOAD (SUCCEEDED|FAILED)|Delivery UUID|ERROR" || true
 
@@ -165,6 +172,14 @@ fi
 echo
 echo "Build $build is with App Store Connect. It takes a few minutes to"
 echo "finish processing before TestFlight will offer it to anyone."
+
+# Every installed app offers it from now (GET /v1/app/version). Skipped
+# with SKIP_SERVER_VERSION=1; a failure here leaves the upload standing.
+version_name="$(sed -n 's/^version: \([0-9.]*\).*/\1/p' "$app/pubspec.yaml")"
+if [[ -z "${SKIP_SERVER_VERSION:-}" ]]; then
+  "$here/scripts/publish-server-version.sh" ios "$build" "$version_name" \
+    || echo "The server did not get the new version. Run scripts/publish-server-version.sh ios $build $version_name" >&2
+fi
 
 if [[ -n "$notes_pid" ]]; then
   echo

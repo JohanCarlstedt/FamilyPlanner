@@ -27,6 +27,8 @@ import '../../integrations/weather.dart';
 import '../week/week_screen.dart' show weatherIcon;
 import '../away/away_screen.dart';
 import '../search/search_screen.dart';
+import '../../common/app_update.dart';
+import '../assistant/assistant_screen.dart';
 import '../homework/homework_due.dart' show homeworkIcon;
 import '../homework/homework_screen.dart';
 import '../actions/actions_screen.dart';
@@ -56,6 +58,14 @@ class TodayScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(context.l10n.tabToday),
         actions: [
+          // Parents only for now: the assistant changes the calendar with
+          // a parent's reach, and children's requests go through approval.
+          if (ref.watch(membershipProvider).value?.isParent ?? false)
+            IconButton(
+              tooltip: context.l10n.assistantTitle,
+              icon: const Icon(Icons.auto_awesome_outlined),
+              onPressed: () => context.push(AssistantScreen.path),
+            ),
           IconButton(
             tooltip: context.l10n.search,
             icon: const Icon(Icons.search),
@@ -82,6 +92,7 @@ class TodayScreen extends ConsumerWidget {
       },
       body: Column(
         children: [
+          const UpdateCard(),
           const _OneDeviceBanner(),
           const _NotificationsBanner(),
           Expanded(
@@ -1117,8 +1128,7 @@ class _DinnerTonight extends ConsumerWidget {
     final order = FamilySettings.allMealSlots;
     final meals = [
       for (final (_, m)
-          in ref.watch(mealsProvider).value ??
-              const <(String, MealPayload)>[])
+          in ref.watch(mealsProvider).value ?? const <(String, MealPayload)>[])
         if (m.date == today) m,
     ]..sort((a, b) => order.indexOf(a.slot).compareTo(order.indexOf(b.slot)));
     if (meals.isEmpty) return const SizedBox();
@@ -1147,7 +1157,10 @@ class _DinnerTonight extends ConsumerWidget {
                 title: Text(meal.partsOf(recipes).join(' + ')),
                 subtitle: Text(
                   [
-                    if (only) l10n.dinnerTonight else mealSlotName(l10n, meal.slot),
+                    if (only)
+                      l10n.dinnerTonight
+                    else
+                      mealSlotName(l10n, meal.slot),
                     if (members
                             .where((m) => m.id == meal.cookMemberId)
                             .firstOrNull

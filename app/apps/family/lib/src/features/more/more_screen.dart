@@ -25,6 +25,7 @@ import '../review/weekly_review_screen.dart';
 import '../places/places_screen.dart';
 import 'recently_deleted_screen.dart';
 import '../about/about_screen.dart';
+import '../assistant/assistant_screen.dart';
 import '../../common/l10n.dart';
 import '../../data/family_repository.dart';
 
@@ -75,6 +76,13 @@ class MoreScreen extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           _Heading(l10n.moreGroupWeek),
+          if (parent)
+            ListTile(
+              leading: const Icon(Icons.auto_awesome_outlined),
+              title: Text(l10n.assistantTitle),
+              subtitle: Text(l10n.assistantSubtitle),
+              onTap: () => context.push(AssistantScreen.path),
+            ),
           go(
             Icons.checklist_outlined,
             l10n.todos,

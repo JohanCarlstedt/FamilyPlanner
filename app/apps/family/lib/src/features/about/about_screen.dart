@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../common/app_update.dart';
 import '../../common/l10n.dart';
 import 'feedback_screen.dart';
 
@@ -73,6 +74,8 @@ class AboutScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 16),
+          const UpdateSection(),
+          const SizedBox(height: 12),
           Card(
             margin: EdgeInsets.zero,
             child: ListTile(

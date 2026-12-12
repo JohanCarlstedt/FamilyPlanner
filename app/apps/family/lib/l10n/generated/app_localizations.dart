@@ -9390,6 +9390,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filled in on the things list when something is for {name}. Seen by whoever sees {name}\'s profile, babysitters and grandparents included.'**
   String sizesNote(String name);
+
+  /// No description provided for @assistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get assistantTitle;
+
+  /// No description provided for @assistantSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about the calendar, plan dinners'**
+  String get assistantSubtitle;
+
+  /// No description provided for @assistantHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask, or paste a week menu…'**
+  String get assistantHint;
+
+  /// No description provided for @assistantSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get assistantSend;
+
+  /// No description provided for @assistantEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask what\'s on, move or add something, or paste a week\'s dinners. Every change is shown to you first and saved only if you say yes.'**
+  String get assistantEmpty;
+
+  /// No description provided for @assistantPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'What you write here, and the parts of the calendar and menu it looks up, go from this phone to Anthropic with your family\'s own key. Our server sees none of it, and the conversation is not saved. A pasted week menu is read on the phone and sent nowhere.'**
+  String get assistantPrivacy;
+
+  /// No description provided for @assistantNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Answering questions needs your family\'s Anthropic key on this phone. A pasted week menu works without one.'**
+  String get assistantNoKey;
+
+  /// No description provided for @assistantKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anthropic API key'**
+  String get assistantKeyTitle;
+
+  /// No description provided for @assistantKeyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add key'**
+  String get assistantKeyAdd;
+
+  /// No description provided for @assistantKeyExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant runs on Claude with a key from your family\'s own account at console.anthropic.com, which is also what it is billed to. The key is kept in this phone\'s secure storage and used only for your questions.'**
+  String get assistantKeyExplain;
+
+  /// No description provided for @assistantKeyField.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get assistantKeyField;
+
+  /// No description provided for @assistantKeySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'A key is saved; type a new one to replace it'**
+  String get assistantKeySaved;
+
+  /// No description provided for @assistantKeySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get assistantKeySave;
+
+  /// No description provided for @assistantKeyRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove key'**
+  String get assistantKeyRemove;
+
+  /// No description provided for @assistantNewConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation'**
+  String get assistantNewConversation;
+
+  /// No description provided for @assistantApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get assistantApprove;
+
+  /// No description provided for @assistantDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get assistantDecline;
+
+  /// No description provided for @assistantApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get assistantApproved;
+
+  /// No description provided for @assistantDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved'**
+  String get assistantDeclined;
+
+  /// No description provided for @assistantProposeCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New event'**
+  String get assistantProposeCreate;
+
+  /// No description provided for @assistantProposeUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Change event'**
+  String get assistantProposeUpdate;
+
+  /// No description provided for @assistantProposeDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove event (can be restored)'**
+  String get assistantProposeDelete;
+
+  /// No description provided for @assistantProposeMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinners'**
+  String get assistantProposeMeals;
+
+  /// No description provided for @assistantRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get assistantRetry;
+
+  /// No description provided for @assistantRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant would not answer that.'**
+  String get assistantRefused;
+
+  /// No description provided for @assistantCutShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer was cut short.'**
+  String get assistantCutShort;
+
+  /// No description provided for @assistantTooManySteps.
+  ///
+  /// In en, this message translates to:
+  /// **'That took too many steps. Try asking about less at once.'**
+  String get assistantTooManySteps;
+
+  /// No description provided for @assistantFailedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the assistant.'**
+  String get assistantFailedOffline;
+
+  /// No description provided for @assistantFailedBadKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The key was refused. Check it, or add a new one.'**
+  String get assistantFailedBadKey;
+
+  /// No description provided for @assistantFailedBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'The family\'s Anthropic account has no credit left.'**
+  String get assistantFailedBilling;
+
+  /// No description provided for @assistantFailedBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant is busy. Try again in a moment.'**
+  String get assistantFailedBusy;
+
+  /// No description provided for @assistantFailedOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong: {message}'**
+  String assistantFailedOther(String message);
+
+  /// No description provided for @assistantFailedSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save: {error}'**
+  String assistantFailedSave(String error);
+
+  /// No description provided for @assistantMenuFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Week menu: {count, plural, =1{1 dinner} other{{count} dinners}}'**
+  String assistantMenuFound(int count);
+
+  /// No description provided for @assistantIngredients.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 ingredient} other{{count} ingredients}}'**
+  String assistantIngredients(int count);
+
+  /// No description provided for @assistantReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'replaces {title}'**
+  String assistantReplaces(String title);
+
+  /// No description provided for @assistantWho.
+  ///
+  /// In en, this message translates to:
+  /// **'With {names}'**
+  String assistantWho(String names);
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'New version available: {version}'**
+  String updateAvailable(String version);
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This version is no longer supported. Update the app.'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateAction;
+
+  /// No description provided for @updateDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get updateDismiss;
+
+  /// No description provided for @updateFromComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'This device gets its updates from the computer: ask a parent to install the new version.'**
+  String get updateFromComputer;
+
+  /// No description provided for @updateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for a new version'**
+  String get updateCheck;
+
+  /// No description provided for @updateCheckLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the latest version.'**
+  String get updateCheckLatest;
+
+  /// No description provided for @updateCheckUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server to check.'**
+  String get updateCheckUnknown;
 }
 
 class _AppLocalizationsDelegate

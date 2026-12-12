@@ -5834,4 +5834,176 @@ class AppLocalizationsEn extends AppLocalizations {
   String sizesNote(String name) {
     return 'Filled in on the things list when something is for $name. Seen by whoever sees $name\'s profile, babysitters and grandparents included.';
   }
+
+  @override
+  String get assistantTitle => 'Assistant';
+
+  @override
+  String get assistantSubtitle => 'Ask about the calendar, plan dinners';
+
+  @override
+  String get assistantHint => 'Ask, or paste a week menu…';
+
+  @override
+  String get assistantSend => 'Send';
+
+  @override
+  String get assistantEmpty =>
+      'Ask what\'s on, move or add something, or paste a week\'s dinners. Every change is shown to you first and saved only if you say yes.';
+
+  @override
+  String get assistantPrivacy =>
+      'What you write here, and the parts of the calendar and menu it looks up, go from this phone to Anthropic with your family\'s own key. Our server sees none of it, and the conversation is not saved. A pasted week menu is read on the phone and sent nowhere.';
+
+  @override
+  String get assistantNoKey =>
+      'Answering questions needs your family\'s Anthropic key on this phone. A pasted week menu works without one.';
+
+  @override
+  String get assistantKeyTitle => 'Anthropic API key';
+
+  @override
+  String get assistantKeyAdd => 'Add key';
+
+  @override
+  String get assistantKeyExplain =>
+      'The assistant runs on Claude with a key from your family\'s own account at console.anthropic.com, which is also what it is billed to. The key is kept in this phone\'s secure storage and used only for your questions.';
+
+  @override
+  String get assistantKeyField => 'API key';
+
+  @override
+  String get assistantKeySaved =>
+      'A key is saved; type a new one to replace it';
+
+  @override
+  String get assistantKeySave => 'Save';
+
+  @override
+  String get assistantKeyRemove => 'Remove key';
+
+  @override
+  String get assistantNewConversation => 'New conversation';
+
+  @override
+  String get assistantApprove => 'Save';
+
+  @override
+  String get assistantDecline => 'Not now';
+
+  @override
+  String get assistantApproved => 'Saved';
+
+  @override
+  String get assistantDeclined => 'Not saved';
+
+  @override
+  String get assistantProposeCreate => 'New event';
+
+  @override
+  String get assistantProposeUpdate => 'Change event';
+
+  @override
+  String get assistantProposeDelete => 'Remove event (can be restored)';
+
+  @override
+  String get assistantProposeMeals => 'Dinners';
+
+  @override
+  String get assistantRetry => 'Try again';
+
+  @override
+  String get assistantRefused => 'The assistant would not answer that.';
+
+  @override
+  String get assistantCutShort => 'The answer was cut short.';
+
+  @override
+  String get assistantTooManySteps =>
+      'That took too many steps. Try asking about less at once.';
+
+  @override
+  String get assistantFailedOffline => 'Could not reach the assistant.';
+
+  @override
+  String get assistantFailedBadKey =>
+      'The key was refused. Check it, or add a new one.';
+
+  @override
+  String get assistantFailedBilling =>
+      'The family\'s Anthropic account has no credit left.';
+
+  @override
+  String get assistantFailedBusy =>
+      'The assistant is busy. Try again in a moment.';
+
+  @override
+  String assistantFailedOther(String message) {
+    return 'Something went wrong: $message';
+  }
+
+  @override
+  String assistantFailedSave(String error) {
+    return 'Could not save: $error';
+  }
+
+  @override
+  String assistantMenuFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dinners',
+      one: '1 dinner',
+    );
+    return 'Week menu: $_temp0';
+  }
+
+  @override
+  String assistantIngredients(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ingredients',
+      one: '1 ingredient',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assistantReplaces(String title) {
+    return 'replaces $title';
+  }
+
+  @override
+  String assistantWho(String names) {
+    return 'With $names';
+  }
+
+  @override
+  String updateAvailable(String version) {
+    return 'New version available: $version';
+  }
+
+  @override
+  String get updateRequiredTitle =>
+      'This version is no longer supported. Update the app.';
+
+  @override
+  String get updateAction => 'Update';
+
+  @override
+  String get updateDismiss => 'Not now';
+
+  @override
+  String get updateFromComputer =>
+      'This device gets its updates from the computer: ask a parent to install the new version.';
+
+  @override
+  String get updateCheck => 'Check for a new version';
+
+  @override
+  String get updateCheckLatest => 'You have the latest version.';
+
+  @override
+  String get updateCheckUnknown => 'Couldn\'t reach the server to check.';
 }

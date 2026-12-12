@@ -23,11 +23,17 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       # The privacy policy; see the Caddyfile.
       - ./site:/srv:ro
+      # Builders & Traders' own Caddy routes (see the Caddyfile's import).
+      - ../../bt-server/caddy:/etc/caddy/game:ro
+      # Smart Trainer's own site (see the Caddyfile's top-level import).
+      - ../../smart-trainer/infra/caddy:/etc/caddy/sites:ro
       # The issued certificates. Losing this volume means re-issuing, and
       # Let's Encrypt rate-limits that, so it is a named volume, not a
       # directory that a redeploy might wipe.
       - caddy-data:/data
       - caddy-config:/config
+    # edge: reaches other apps' APIs (Smart Trainer) without publishing their ports.
+    networks: [default, edge]
     depends_on:
       - api
 
@@ -58,6 +64,15 @@ services:
       # Unset means the endpoint answers 503 to everything: a server with no
       # secret must not be talkable into granting anyone premium.
       Billing__WebhookToken: ${BILLING_WEBHOOK_TOKEN:-}
+      # The latest builds the apps are told about (GET /v1/app/version), written
+      # here by scripts/ios-testflight.sh and scripts/play-release.sh after an
+      # upload. Empty means nothing is announced.
+      App__Latest__IosBuild: ${APP_LATEST_IOS_BUILD:-}
+      App__Latest__IosVersion: ${APP_LATEST_IOS_VERSION:-}
+      App__Latest__AndroidBuild: ${APP_LATEST_ANDROID_BUILD:-}
+      App__Latest__AndroidVersion: ${APP_LATEST_ANDROID_VERSION:-}
+      App__Min__IosBuild: ${APP_MIN_IOS_BUILD:-}
+      App__Min__AndroidBuild: ${APP_MIN_ANDROID_BUILD:-}
     volumes:
       - ./secrets:/app/secrets:ro
     depends_on:
@@ -103,3 +118,7 @@ volumes:
   backups:
   caddy-data:
   caddy-config:
+
+networks:
+  edge:
+    external: true

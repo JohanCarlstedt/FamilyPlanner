@@ -526,6 +526,25 @@ The icon and the store screenshots are rendered, not stored:
 the real screens with the invented household. The test engine ships no
 fonts; both load them from the Flutter SDK.
 
+The assistant (docs/assistant.md): a chat that reads and proposes changes
+to the calendar and menu. The phone calls Claude with the family's own key
+(secure storage, removed by `Unbind`); our server is never in the path, so
+invariant 1 stands, but Anthropic sees what the conversation sends. Every
+change is a card saved only on yes; repeating events are refused (scope
+and invariant 6 live on the event screen). A pasted week menu is read on
+the phone by `WeekMenu.read` and never sent. Parents only for now. Its tool
+list is short on purpose, like the command allowlist.
+
+Updates (docs/releasing.md), as in Smart Trainer: `GET /v1/app/version`
+(anonymous) answers the latest and minimum build per platform from the
+server's `App:*` configuration, which `scripts/play-release.sh` and
+`scripts/ios-testflight.sh` set over ssh right after an upload succeeds
+(`publish-server-version.sh`), never before. The app asks at the first
+sync and hourly, caches the answer, shows a dismissable card on Today (a
+warning below the minimum) and the same in About with "Check for a new
+version"; Update opens TestFlight or Play, and a phone installed from the
+Mac (`family/install`) is told to ask a parent instead.
+
 Not built yet: recovery (Argon2id), member reminder defaults, iOS
 flavours (need Xcode schemes), a photo of the whiteboard read into
 homework (OCR in front of the confirm screen that already exists).

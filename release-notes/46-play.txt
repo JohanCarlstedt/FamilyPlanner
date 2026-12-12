@@ -1,0 +1,6 @@
+<en-GB>
+New for parents: an assistant. Ask what's on, or have it add, move or remove an event or plan dinners; every change is shown first and saved only on yes. It runs on Claude with your family's own Anthropic key, straight from your phone, never via our server. Paste a week's dinners and they go into the meal plan with ingredients and method, read on the phone, no key needed.
+</en-GB>
+<sv-SE>
+Nytt för föräldrar: en assistent. Fråga vad som händer, eller låt den lägga till, flytta eller ta bort en händelse eller planera middagar; varje ändring visas först och sparas bara om du säger ja. Den använder Claude med familjens egen Anthropic-nyckel, direkt från telefonen, aldrig via vår server. Klistra in veckans middagar så hamnar de i matsedeln med ingredienser och tillagning, lästa på telefonen, utan nyckel.
+</sv-SE>
