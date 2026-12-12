@@ -46,6 +46,10 @@ class FamilySettings {
   /// `lunch`, `dinner`. Dinner alone unless the family adds the others.
   final List<String> mealSlots;
 
+  /// The kommun whose school breaks the family follows (`schoolBreaksFor`);
+  /// null until someone picks one.
+  final String? municipality;
+
   const FamilySettings({
     this.superviseMessagesUpTo = MaturityTier.kid,
     this.quietStart = 21 * 60,
@@ -57,6 +61,7 @@ class FamilySettings {
     this.jarFor,
     this.priceArea,
     this.mealSlots = const ['dinner'],
+    this.municipality,
   });
 
   /// Everything as it is, apart from what is named.
@@ -76,6 +81,7 @@ class FamilySettings {
     String? Function()? jarFor,
     PriceArea? Function()? priceArea,
     List<String>? mealSlots,
+    String? Function()? municipality,
   }) =>
       FamilySettings(
         quietStart: quietStart ?? this.quietStart,
@@ -90,6 +96,8 @@ class FamilySettings {
         jarFor: jarFor == null ? this.jarFor : jarFor(),
         priceArea: priceArea == null ? this.priceArea : priceArea(),
         mealSlots: mealSlots ?? this.mealSlots,
+        municipality:
+            municipality == null ? this.municipality : municipality(),
       );
 
   static const defaults = FamilySettings();

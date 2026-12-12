@@ -11,6 +11,7 @@ import '../integrations/phone_calendars_screen.dart';
 import '../integrations/school_plans_screen.dart';
 import '../actions/actions_screen.dart';
 import '../away/away_screen.dart';
+import '../school_breaks/school_breaks_screen.dart';
 import '../custody/custody_screen.dart';
 import '../map/map_screen.dart';
 import '../passwords/passwords_screen.dart';
@@ -100,6 +101,12 @@ class MoreScreen extends ConsumerWidget {
             l10n.away,
             l10n.awaySubtitle,
             AwayScreen.segment,
+          ),
+          go(
+            Icons.school_outlined,
+            l10n.schoolBreaks,
+            l10n.schoolBreaksSubtitle,
+            SchoolBreaksScreen.segment,
           ),
           go(
             Icons.how_to_vote_outlined,

@@ -6021,4 +6021,107 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get updateCheckUnknown => 'Kunde inte nå servern för att kolla.';
+
+  @override
+  String get schoolBreaks => 'Lov';
+
+  @override
+  String get schoolBreaksSubtitle =>
+      'Sportlov, och vem som är hemma vilken dag';
+
+  @override
+  String get municipality => 'Kommun';
+
+  @override
+  String get chooseMunicipality => 'Välj er kommun';
+
+  @override
+  String get municipalityHint =>
+      'Loven finns inlagda för Västra Götalands kommuner än så länge.';
+
+  @override
+  String get breakSportlov => 'Sportlov';
+
+  @override
+  String get breakPasklov => 'Påsklov';
+
+  @override
+  String get breakHostlov => 'Höstlov';
+
+  @override
+  String get breakJullov => 'Jullov';
+
+  @override
+  String get breakSommarlov => 'Sommarlov';
+
+  @override
+  String get breakPreliminary => 'Preliminärt: kolla med skolan';
+
+  @override
+  String get breakAdd => 'Lägg in för barnen';
+
+  @override
+  String get breakAdded => 'Inlagt för barnen';
+
+  @override
+  String breakNone(String municipality) {
+    return 'Inga kommande lov inlagda för $municipality.';
+  }
+
+  @override
+  String get breakNobodyOff => 'Ingen vuxen ledig';
+
+  @override
+  String breakOff(String names) {
+    return 'Ledig: $names';
+  }
+
+  @override
+  String get breakTakeDay => 'Jag tar dagen';
+
+  @override
+  String breakDayOffTitle(String name) {
+    return 'Ledig: $name';
+  }
+
+  @override
+  String breakUncovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dagar utan vuxen ledig',
+      one: '1 dag utan vuxen ledig',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cheapPowerToday(String window) {
+    return 'Billigast el $window';
+  }
+
+  @override
+  String get onMyWay => 'På väg hem';
+
+  @override
+  String onMyWayMessage(String time) {
+    return 'På väg hem, framme ca $time';
+  }
+
+  @override
+  String get onMyWayNoEta => 'Ingen tid';
+
+  @override
+  String onMyWayMinutes(int minutes) {
+    return 'Om $minutes min';
+  }
+
+  @override
+  String get onMyWayTo => 'Skickas till familjechatten.';
+
+  @override
+  String get onMyWayEstimated => 'Uppskattat från där du är nu, fågelvägen.';
+
+  @override
+  String get onMyWaySent => 'Skickat till familjechatten';
 }

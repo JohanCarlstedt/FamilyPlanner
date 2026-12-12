@@ -9702,6 +9702,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t reach the server to check.'**
   String get updateCheckUnknown;
+
+  /// No description provided for @schoolBreaks.
+  ///
+  /// In en, this message translates to:
+  /// **'School breaks'**
+  String get schoolBreaks;
+
+  /// No description provided for @schoolBreaksSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sportlov, and who is home on which day'**
+  String get schoolBreaksSubtitle;
+
+  /// No description provided for @municipality.
+  ///
+  /// In en, this message translates to:
+  /// **'Municipality'**
+  String get municipality;
+
+  /// No description provided for @chooseMunicipality.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your municipality'**
+  String get chooseMunicipality;
+
+  /// No description provided for @municipalityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'School breaks are listed for Västra Götaland\'s municipalities so far.'**
+  String get municipalityHint;
+
+  /// No description provided for @breakSportlov.
+  ///
+  /// In en, this message translates to:
+  /// **'Winter break (sportlov)'**
+  String get breakSportlov;
+
+  /// No description provided for @breakPasklov.
+  ///
+  /// In en, this message translates to:
+  /// **'Easter break'**
+  String get breakPasklov;
+
+  /// No description provided for @breakHostlov.
+  ///
+  /// In en, this message translates to:
+  /// **'Autumn break'**
+  String get breakHostlov;
+
+  /// No description provided for @breakJullov.
+  ///
+  /// In en, this message translates to:
+  /// **'Christmas break'**
+  String get breakJullov;
+
+  /// No description provided for @breakSommarlov.
+  ///
+  /// In en, this message translates to:
+  /// **'Summer holidays'**
+  String get breakSommarlov;
+
+  /// No description provided for @breakPreliminary.
+  ///
+  /// In en, this message translates to:
+  /// **'Preliminary: check with the school'**
+  String get breakPreliminary;
+
+  /// No description provided for @breakAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add for the children'**
+  String get breakAdd;
+
+  /// No description provided for @breakAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added for the children'**
+  String get breakAdded;
+
+  /// No description provided for @breakNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming breaks listed for {municipality}.'**
+  String breakNone(String municipality);
+
+  /// No description provided for @breakNobodyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No adult off'**
+  String get breakNobodyOff;
+
+  /// No description provided for @breakOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: {names}'**
+  String breakOff(String names);
+
+  /// No description provided for @breakTakeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll take it'**
+  String get breakTakeDay;
+
+  /// No description provided for @breakDayOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: {name}'**
+  String breakDayOffTitle(String name);
+
+  /// No description provided for @breakUncovered.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day with no adult off} other{{count} days with no adult off}}'**
+  String breakUncovered(int count);
+
+  /// No description provided for @cheapPowerToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheapest power {window}'**
+  String cheapPowerToday(String window);
+
+  /// No description provided for @onMyWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On my way home'**
+  String get onMyWay;
+
+  /// No description provided for @onMyWayMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'On my way home, there about {time}'**
+  String onMyWayMessage(String time);
+
+  /// No description provided for @onMyWayNoEta.
+  ///
+  /// In en, this message translates to:
+  /// **'No time'**
+  String get onMyWayNoEta;
+
+  /// No description provided for @onMyWayMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'In {minutes} min'**
+  String onMyWayMinutes(int minutes);
+
+  /// No description provided for @onMyWayTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes to the family chat.'**
+  String get onMyWayTo;
+
+  /// No description provided for @onMyWayEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from where you are now, as the crow flies.'**
+  String get onMyWayEstimated;
+
+  /// No description provided for @onMyWaySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the family chat'**
+  String get onMyWaySent;
 }
 
 class _AppLocalizationsDelegate

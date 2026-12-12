@@ -52,6 +52,13 @@ void main() {
       find.byType(Scrollable).first,
       const Offset(0, -120),
     );
+    // "Visible" can still be under the navigation bar: bring it to the
+    // middle of the list.
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Gift lists')),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Gift lists'));
     await tester.pumpAndSettle();
 

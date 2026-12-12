@@ -31,7 +31,8 @@ class SettingsPayload {
       ..setInteger('jarSize', settings.jarSize)
       ..setText('jarFor', settings.jarFor)
       ..setText('priceArea', settings.priceArea?.name)
-      ..setTexts('mealSlots', settings.mealSlots);
+      ..setTexts('mealSlots', settings.mealSlots)
+      ..setText('municipality', settings.municipality);
     return SettingsPayload._(p);
   }
 
@@ -63,6 +64,7 @@ class SettingsPayload {
         _ => d.jarSize,
       },
       jarFor: payload.text('jarFor'),
+      municipality: payload.text('municipality'),
       // Absent, or an area a later version added: no price shown.
       priceArea: PriceArea.values.asNameMap()[payload.text('priceArea')],
       // Absent means a family that has never been asked, which is off.

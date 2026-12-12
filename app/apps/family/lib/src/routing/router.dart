@@ -8,6 +8,7 @@ import '../features/billing/premium_screen.dart';
 import '../features/actions/actions_screen.dart';
 import '../features/actions/recurring_screen.dart';
 import '../features/away/away_screen.dart';
+import '../features/school_breaks/school_breaks_screen.dart';
 import '../features/chat/chat_screen.dart';
 import '../features/custody/custody_screen.dart';
 import '../features/devices/add_device_screen.dart';
@@ -295,6 +296,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: AwayScreen.segment,
                     builder: (context, state) => const AwayScreen(),
+                  ),
+                  GoRoute(
+                    path: SchoolBreaksScreen.segment,
+                    builder: (context, state) => const SchoolBreaksScreen(),
                   ),
                   GoRoute(
                     path: HomeworkScreen.segment,

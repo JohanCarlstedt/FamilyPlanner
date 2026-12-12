@@ -6039,4 +6039,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateCheckUnknown => 'Couldn\'t reach the server to check.';
+
+  @override
+  String get schoolBreaks => 'School breaks';
+
+  @override
+  String get schoolBreaksSubtitle => 'Sportlov, and who is home on which day';
+
+  @override
+  String get municipality => 'Municipality';
+
+  @override
+  String get chooseMunicipality => 'Choose your municipality';
+
+  @override
+  String get municipalityHint =>
+      'School breaks are listed for Västra Götaland\'s municipalities so far.';
+
+  @override
+  String get breakSportlov => 'Winter break (sportlov)';
+
+  @override
+  String get breakPasklov => 'Easter break';
+
+  @override
+  String get breakHostlov => 'Autumn break';
+
+  @override
+  String get breakJullov => 'Christmas break';
+
+  @override
+  String get breakSommarlov => 'Summer holidays';
+
+  @override
+  String get breakPreliminary => 'Preliminary: check with the school';
+
+  @override
+  String get breakAdd => 'Add for the children';
+
+  @override
+  String get breakAdded => 'Added for the children';
+
+  @override
+  String breakNone(String municipality) {
+    return 'No upcoming breaks listed for $municipality.';
+  }
+
+  @override
+  String get breakNobodyOff => 'No adult off';
+
+  @override
+  String breakOff(String names) {
+    return 'Off: $names';
+  }
+
+  @override
+  String get breakTakeDay => 'I\'ll take it';
+
+  @override
+  String breakDayOffTitle(String name) {
+    return 'Off: $name';
+  }
+
+  @override
+  String breakUncovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days with no adult off',
+      one: '1 day with no adult off',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cheapPowerToday(String window) {
+    return 'Cheapest power $window';
+  }
+
+  @override
+  String get onMyWay => 'On my way home';
+
+  @override
+  String onMyWayMessage(String time) {
+    return 'On my way home, there about $time';
+  }
+
+  @override
+  String get onMyWayNoEta => 'No time';
+
+  @override
+  String onMyWayMinutes(int minutes) {
+    return 'In $minutes min';
+  }
+
+  @override
+  String get onMyWayTo => 'Goes to the family chat.';
+
+  @override
+  String get onMyWayEstimated =>
+      'Estimated from where you are now, as the crow flies.';
+
+  @override
+  String get onMyWaySent => 'Sent to the family chat';
 }

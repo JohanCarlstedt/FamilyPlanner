@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../common/l10n.dart';
 import '../actions/actions_screen.dart';
 import '../away/away_screen.dart';
+import '../school_breaks/school_breaks_screen.dart';
 import '../billing/premium_screen.dart';
 import '../custody/custody_screen.dart';
 import '../devices/add_device_screen.dart';
@@ -143,6 +144,12 @@ List<AppPlace> appPlaces(AppLocalizations l10n) {
       title: l10n.away,
       subtitle: l10n.awaySubtitle,
       path: more(AwayScreen.segment),
+    ),
+    AppPlace(
+      icon: Icons.school_outlined,
+      title: l10n.schoolBreaks,
+      subtitle: l10n.schoolBreaksSubtitle,
+      path: more(SchoolBreaksScreen.segment),
     ),
     AppPlace(
       icon: Icons.how_to_vote_outlined,
