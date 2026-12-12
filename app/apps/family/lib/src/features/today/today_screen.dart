@@ -24,6 +24,8 @@ import '../events/occurrence_editing.dart';
 import '../review/weekly_review_screen.dart';
 import '../actions/actions_providers.dart';
 import '../../integrations/weather.dart';
+import '../../integrations/electricity.dart';
+import '../electricity/electricity_price.dart' show showDayPrice;
 import '../week/week_screen.dart' show weatherIcon;
 import '../away/away_screen.dart';
 import '../search/search_screen.dart';
@@ -490,6 +492,22 @@ class _AlsoToday extends ConsumerWidget {
           h,
     ]..sort((a, b) => (a.dueAt ?? now).compareTo(b.dueAt ?? now));
 
+    // The day's cheapest hour, while it is still ahead or under way: when
+    // to run the dishwasher. Only when the family has turned prices on.
+    final price = ref.watch(dayPriceProvider(today)).value;
+    final wallNow = DateTime.utc(
+      local.year,
+      local.month,
+      local.day,
+      local.hour,
+      local.minute,
+    );
+    final cheap =
+        price != null &&
+            price.cheapestFrom.add(const Duration(hours: 1)).isAfter(wallNow)
+        ? price.cheapestFrom
+        : null;
+
     final chips = <Widget>[
       for (final meal in meals)
         ActionChip(
@@ -509,6 +527,12 @@ class _AlsoToday extends ConsumerWidget {
           // Today's week, not the one being planned: from Friday the menu
           // opens on the week ahead, and today is not in it.
           onPressed: () => context.go(MenuScreen.pathShowing(today)),
+        ),
+      if (cheap != null)
+        ActionChip(
+          avatar: const Icon(Icons.bolt, size: 18),
+          label: Text(l10n.cheapPowerToday(_hourWindow(cheap))),
+          onPressed: () => showDayPrice(context, today),
         ),
       if (due.isNotEmpty)
         ActionChip(
@@ -1314,4 +1338,13 @@ class _ReviewCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// "13:00–14:00", or "08:15–09:15" when the cheapest hour starts on a
+/// quarter: the same hour the price sheet shows.
+String _hourWindow(DateTime from) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final until = from.add(const Duration(hours: 1));
+  return '${two(from.hour)}:${two(from.minute)}–'
+      '${two(until.hour)}:${two(until.minute)}';
 }
