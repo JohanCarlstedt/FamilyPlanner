@@ -1,0 +1,6 @@
+<en-GB>
+Homework under "Also today" now counts only what is due from today on, so earlier weeks that were never ticked off no longer pile up.
+</en-GB>
+<sv-SE>
+Läxorna under "Också idag" räknar nu bara det som ska in från och med idag, så gamla veckor som aldrig bockades av samlas inte längre.
+</sv-SE>

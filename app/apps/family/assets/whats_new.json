@@ -1,7 +1,11 @@
 {
- "build": 47,
- "version": "0.9.0",
+ "build": 48,
+ "version": "0.9.1",
  "notes": {
+  "48": {
+   "en-GB": "Homework under \"Also today\" now counts only what is due from today on. Earlier weeks that were never ticked off no longer pile up as \"41 more\".",
+   "sv": "Läxorna under \"Också idag\" räknar nu bara det som ska in från och med idag. Tidigare veckor som aldrig bockades av samlas inte längre som \"41 till\"."
+  },
   "47": {
    "en-GB": "Today is tidier: your day in one line at the top, then everything that needs you in one place, then what's next and the day itself. Dinner, to-dos and homework are small tags under \"Also today\"; the jar and the city are further down. The assistant can now read and add to the shopping lists (things for someone go in their size), put the week's menu on the list, and add one-off to-dos.",
    "sv": "Idag är tydligare: dagen på en rad överst, sedan allt som behöver dig på ett ställe, sedan vad som är näst och själva dagen. Middag, att göra och läxor är små lappar under \"Också idag\"; burken och staden ligger längre ner. Assistenten kan nu läsa och fylla på inköpslistorna (saker till någon i rätt storlek), lägga veckans meny på listan och lägga till saker att göra."
@@ -37,10 +41,6 @@
   "39": {
    "en-GB": "An event you create for other people now stays in your own view, including on Mine and Today; before, it disappeared from your phone when you saved it and looked unsaved. Also fixed: choosing who is responsible no longer breaks when you add a second person, and the meeting time is kept for events at a saved place.",
    "sv": "En händelse du skapar åt andra syns nu också hos dig själv, även i Mina och på Idag; tidigare försvann den från din telefon när du sparade och såg osparad ut. Rättat också: att välja vem som ansvarar går inte längre sönder när du lägger till en person till, och samlingstiden behålls för händelser på en sparad plats."
-  },
-  "38": {
-   "en-GB": "Remove tasks: hold one to pick several, or swipe one away. A repeating event now has a start and an end date you can set. In the towns, plots kept for the school and other town buildings show a sign and say what they are waiting for, and the town opens new land sooner. On Android, long-press the app icon and choose Add to shopping list to say what to buy.",
-   "sv": "Ta bort uppgifter: håll på en för att välja flera, eller svep bort en. En återkommande händelse har nu ett start- och slutdatum som du kan ställa in. I städerna har tomter som sparas åt skolan och andra stadsbyggnader en skylt som säger vad de väntar på, och stan öppnar ny mark tidigare. På Android: håll på appikonen och välj Lägg till på inköpslistan för att säga vad som ska köpas."
   }
  }
 }
