@@ -39,7 +39,7 @@ assumes you will ever press "production".
 | App bundle (`.aab`, what Play takes) | `app/apps/family/build/app/outputs/bundle/prodRelease/app-prod-release.aab` |
 | Icon, 512×512 | `app/apps/family/tool/play/icon-512.png` |
 | Feature graphic, 1024×500 | `app/apps/family/tool/play/feature-1024x500.png` |
-| Privacy policy, publicly reachable | `https://<your-domain>/privacy` (served by Caddy, `infra/site/privacy.html`) |
+| Privacy policy, publicly reachable | `https://<your-domain>/privacy` (served by Caddy, `infra/caddy/site/privacy.html`) |
 
 Rebuild the bundle with:
 

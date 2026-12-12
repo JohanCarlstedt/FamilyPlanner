@@ -1,36 +1,16 @@
-# The family server as it runs on a rented machine: TLS in front, the API,
-# Postgres, and a nightly dump. See docs/hosting.md.
+# The family server as it runs on a rented machine: the API, Postgres, and a
+# nightly dump. TLS is the server's shared proxy (repo server-edge, ~/edge),
+# which reaches the API over the "edge" network. See docs/hosting.md.
 #
 #   cp .env.example .env   # then fill it in, on the server
 #   docker compose up -d --build
 #
 # Postgres is not published to the host: only the API talks to it, over the
-# compose network. The only ports open to the internet are 80 and 443.
+# compose network, and nothing here publishes a port: the shared proxy owns
+# 80 and 443.
 name: family
 
 services:
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      # Let's Encrypt answers on 80 and needs the domain to point here
-      # already; a certificate is issued within seconds of the first start.
-      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      # The privacy policy; see the Caddyfile.
-      - ./site:/srv:ro
-      # The issued certificates. Losing this volume means re-issuing, and
-      # Let's Encrypt rate-limits that, so it is a named volume, not a
-      # directory that a redeploy might wipe.
-      - caddy-data:/data
-      - caddy-config:/config
-    depends_on:
-      - api
-
   api:
     build:
       context: ../backend
@@ -60,6 +40,9 @@ services:
       Billing__WebhookToken: ${BILLING_WEBHOOK_TOKEN:-}
     volumes:
       - ./secrets:/app/secrets:ro
+    # edge: the shared proxy reaches the API here, by its container name
+    # family-api-1 (infra/caddy/family.caddy).
+    networks: [default, edge]
     depends_on:
       postgres:
         condition: service_healthy
@@ -101,5 +84,9 @@ services:
 volumes:
   pgdata:
   backups:
-  caddy-data:
-  caddy-config:
+
+networks:
+  # Created once on the server (docker network create edge); shared with the
+  # proxy and other apps.
+  edge:
+    external: true

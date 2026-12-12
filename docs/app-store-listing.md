@@ -74,7 +74,7 @@ family at the right size and pixel ratio (I can add it).
 
 ### 5. A support address someone answers
 
-The privacy page (`infra/site/privacy.html`, served at
+The privacy page (`infra/caddy/site/privacy.html`, served at
 `https://2.29.40.14.sslip.io/privacy`) has no contact address, and the
 Support URL must lead to a way to reach you. Add an email address
 to the privacy page, and a short `/support` page beside it (same

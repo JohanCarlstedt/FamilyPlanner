@@ -91,8 +91,13 @@ commands; the equivalents work elsewhere.
    logs wakes instead of sending them, and phones fall back to reminders
    they schedule themselves.
 
-8. **Deploy again.** Caddy gets the certificate within seconds of the
-   first start, and `https://<domain>/v1/health` answers.
+8. **The shared proxy.** TLS is not this repo's: one Caddy on the machine
+   (repo `server-edge`, `~/edge`) owns 80 and 443 for every app on it and
+   imports `infra/caddy/family.caddy`. Set `FAMILY_DOMAIN` in `~/edge/.env`
+   and deploy it once (`scripts/deploy.sh` in that repo). It gets the
+   certificate within seconds.
+
+9. **Deploy again.** `https://<domain>/v1/health` answers.
 
 ## Every time after that
 
@@ -100,7 +105,10 @@ commands; the equivalents work elsewhere.
 scripts/deploy.sh family@<address>
 ```
 
-It sends `backend/` and `infra/`, rebuilds the API image, restarts, and
+It sends `backend/` and `infra/` (the site file `infra/caddy/family.caddy`
+included; the proxy reads it from there, and a change to it needs
+`docker exec edge-caddy-1 caddy reload --config /etc/caddy/Caddyfile`),
+rebuilds the API image, restarts, and
 waits for the health endpoint — printing the container logs if it never
 answers. Volumes survive; `.env` and `secrets/` are never sent.
 

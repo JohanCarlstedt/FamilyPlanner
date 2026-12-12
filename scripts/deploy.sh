@@ -30,8 +30,12 @@ rsync -az \
 
 echo "Building and restarting"
 # --build because the API image is built from the source just sent. Postgres
-# and Caddy keep their volumes: this is a restart, not a reinstall.
-ssh "$host" "cd '$dir/infra' && docker compose up -d --build"
+# keeps its volume: this is a restart, not a reinstall. TLS is not ours: the
+# shared proxy (repo server-edge, ~/edge) serves infra/caddy/family.caddy, so
+# a family deploy never touches another app's site. --remove-orphans takes
+# down the Caddy this compose used to run, should one still be there.
+ssh "$host" "docker network inspect edge >/dev/null 2>&1 || docker network create edge"
+ssh "$host" "cd '$dir/infra' && docker compose up -d --build --remove-orphans"
 
 echo "Waiting for health"
 domain="$(ssh "$host" "sed -n 's/^DOMAIN=//p' '$dir/infra/.env'" | tr -d '\r')"
@@ -53,5 +57,5 @@ done
 
 echo >&2
 echo "It did not answer on https://$domain within a minute:" >&2
-ssh "$host" "cd '$dir/infra' && docker compose ps && docker compose logs --tail 40 api caddy" >&2
+ssh "$host" "cd '$dir/infra' && docker compose ps && docker compose logs --tail 40 api" >&2
 exit 1

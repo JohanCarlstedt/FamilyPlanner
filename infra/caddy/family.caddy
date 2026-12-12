@@ -1,0 +1,54 @@
+# The family's site in the server's shared proxy (repo server-edge, ~/edge on the server). That Caddy owns 80 and
+# 443 for every app on the machine and imports this file; nothing here is the family compose's to run any more,
+# so deploying the family can no longer take another app's certificate down with it (2026-12-10).
+# The domain comes from FAMILY_DOMAIN in ~/edge/.env. This directory is mounted at /etc/caddy/sites/family.
+{$FAMILY_DOMAIN} {
+	encode zstd gzip
+
+	# A blob is capped at 4 MB by the API (BlobEndpoints.MaxBlobBytes); this
+	# leaves room for the request around one and refuses anything absurd
+	# before it reaches the application.
+	request_body {
+		max_size 8MB
+	}
+
+	# The privacy policy, which Google Play requires a public URL for before
+	# an app may be released on any track. A static file rather than a route
+	# in the API: it is the one page here that has to be readable by someone
+	# who is not a family member.
+	handle /privacy {
+		root * /etc/caddy/sites/family/site
+		rewrite * /privacy.html
+		file_server
+	}
+
+	# Other apps sharing this domain keep their own routes in their own repos
+	# (Builders & Traders: /game); server-edge mounts them. None is fine.
+	import /etc/caddy/game/*.caddy
+
+	handle {
+		# Sync waits for changes with a long poll, so the proxy must not give
+		# up before the application does.
+		#
+		# The container's own name, not the service name "api": the proxy
+		# reaches us over the shared "edge" network, where another app's
+		# service is called api too, and Docker answers "api" with both. Half
+		# the family's requests then reached the wrong server (404) and the
+		# app never finished loading (2026-10-12). The name is fixed by
+		# `name: family` in compose.yml.
+		reverse_proxy family-api-1:8080 {
+			transport http {
+				read_timeout 120s
+			}
+		}
+	}
+
+	log {
+		# Paths and device ids, never content — the server cannot read any.
+		# Still worth keeping short: it is a record of who was awake when.
+		output file /data/access.log {
+			roll_size 10MB
+			roll_keep 3
+		}
+	}
+}

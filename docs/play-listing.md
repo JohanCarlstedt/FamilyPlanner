@@ -210,7 +210,7 @@ Productivity is where people look. Either is defensible.
 **Contact email** your own. It is shown publicly on the listing.
 
 **Privacy policy** `https://2.29.40.14.sslip.io/privacy` — already served
-by Caddy from `infra/site/privacy.html`. See the roadmap's hostname item
+by Caddy from `infra/caddy/site/privacy.html`. See the roadmap's hostname item
 before this becomes permanent.
 
 ---
